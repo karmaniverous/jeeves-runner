@@ -358,7 +358,7 @@ Query resolved service configuration. Supports optional JSONPath filtering. Secr
 
 #### `runner_config_apply`
 
-Apply a configuration patch (`config`) to the running service. Supports merge or full replace (`replace: true`). Never send `[REDACTED]` back at a secret: the apply is refused (`JEEVES_CONFIG_REDACTED_WRITE`) and nothing is written. Leave the secret out of the patch, or send its real value.
+Apply a configuration patch (`config`) to the running service. Supports merge or full replace (`replace: true`). Never send `[REDACTED]` back at a secret: the apply is refused (`JEEVES_CONFIG_REDACTED_WRITE`) and nothing is written. With a merge patch, leave the secret out (the stored value stays). With `replace: true` the patch becomes the whole file, so a secret left out is deleted without an error (`gatewayApiKey` is optional): send its real value, or use a merge patch instead.
 
 #### `runner_service`
 
