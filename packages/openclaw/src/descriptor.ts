@@ -1,5 +1,5 @@
 /**
- * The plugin-side jeeves component descriptor for the runner: names, packages and default port, with a pass-through config schema (the service owns startup and config). Pure data.
+ * The plugin-side jeeves component descriptor for the runner: names, packages, default port and the service start command `runner_service install` registers; a pass-through config schema (the service owns its config).
  *
  * @module descriptor
  */
@@ -10,7 +10,9 @@ import {
   RUNNER_PORT,
 } from '@karmaniverous/jeeves';
 
-/** Plugin-side component descriptor (the service handles startup). */
+import { serviceStartCommand } from './serviceStart.js';
+
+/** Plugin-side component descriptor (the service runs itself; `run` is a no-op). */
 export const descriptor: JeevesComponentDescriptor = {
   name: 'runner',
   version: getPackageVersion(import.meta.url),
@@ -26,6 +28,8 @@ export const descriptor: JeevesComponentDescriptor = {
   } as JeevesComponentDescriptor['configSchema'],
   configFileName: 'config.json',
   initTemplate: () => ({}),
-  startCommand: () => ['node', 'index.js'],
+  // What `runner_service install` registers: the same command as the
+  // service's own descriptor, with absolute paths (serviceStart.ts).
+  startCommand: (configPath: string) => serviceStartCommand(configPath),
   async run() {},
 };

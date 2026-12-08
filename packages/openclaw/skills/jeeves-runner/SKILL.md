@@ -362,7 +362,7 @@ Apply a configuration patch (`config`) to the running service. Supports merge or
 
 #### `runner_service`
 
-System service management (install, uninstall, start, stop, restart, status).
+System service management (install, uninstall, start, stop, restart, status). `install` needs `@karmaniverous/jeeves-runner` installed globally (found through `JEEVES_GLOBAL_ROOT`, else `npm root -g`) and registers `node <its CLI> start --config {configRoot}/jeeves-runner/config.json`; when the service isn't installed it fails with that reason and registers nothing.
 
 ### Monitoring Tools
 

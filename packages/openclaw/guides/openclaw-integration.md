@@ -93,6 +93,8 @@ System service management (install, uninstall, start, stop, restart, status).
 | --------- | -------- | -------- | ------------------------- |
 | `action`  | `string` | Yes      | Service action to perform |
 
+`install` registers the same command the service's own `jeeves-runner service install` does, with absolute paths so NSSM, systemd and launchd can run it: `<node> <global npm root>/@karmaniverous/jeeves-runner/dist/cli/jeeves-runner/index.js start --config {configRoot}/jeeves-runner/config.json`. The global npm root is `JEEVES_GLOBAL_ROOT` when set, else `npm root -g` as the gateway sees it. If it can't be found, or `@karmaniverous/jeeves-runner` isn't installed there, `install` fails with that reason and registers nothing (`npm install -g @karmaniverous/jeeves-runner`, or `jeeves install`, then retry).
+
 ### Monitoring Tools
 
 #### `runner_list_jobs`
