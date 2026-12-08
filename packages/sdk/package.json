@@ -1,47 +1,13 @@
 {
-  "name": "@karmaniverous/jeeves-runner-sdk",
-  "version": "0.1.0",
   "author": "Jason Williscroft",
-  "description": "Typed TypeScript client for the jeeves-runner HTTP API: jobs, runs, manual triggers, queues, state and config, from the runner's endpoint catalog.",
-  "license": "BSD-3-Clause",
-  "type": "module",
-  "files": [
-    "dist"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "exports": {
-    ".": {
-      "import": {
-        "types": "./dist/index.d.ts",
-        "default": "./dist/index.js"
-      }
-    }
-  },
-  "types": "dist/index.d.ts",
-  "keywords": [
-    "jeeves-runner",
-    "job-runner",
-    "sdk",
-    "client"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/karmaniverous/jeeves-runner.git",
-    "directory": "packages/sdk"
-  },
   "bugs": {
     "url": "https://github.com/karmaniverous/jeeves-runner/issues"
   },
-  "homepage": "https://github.com/karmaniverous/jeeves-runner#readme",
-  "engines": {
-    "node": ">=24.22.2"
-  },
   "dependencies": {
     "@karmaniverous/jeeves": "^0.15.0",
-    "@karmaniverous/jeeves-runner-core": "^0.6.0"
+    "@karmaniverous/jeeves-runner-core": "^0.7.0"
   },
+  "description": "Typed TypeScript client for the jeeves-runner HTTP API: jobs, runs, manual triggers, queues, state and config, from the runner's endpoint catalog.",
   "devDependencies": {
     "@dotenvx/dotenvx": "^2.38.2",
     "@rollup/plugin-typescript": "^12.3.1",
@@ -51,22 +17,38 @@
     "tslib": "^2.9.1",
     "vitest": "^5.1.2"
   },
-  "scripts": {
-    "build": "rimraf dist && cross-env NO_COLOR=1 rollup --config rollup.config.ts --configPlugin @rollup/plugin-typescript",
-    "lint": "eslint .",
-    "lint:fix": "eslint --fix .",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "changelog": "git-cliff -o CHANGELOG.md",
-    "release": "dotenvx run -f .env.local -- release-it",
-    "release:pre": "dotenvx run -f .env.local -- release-it --no-git.requireBranch --github.preRelease --preRelease"
+  "engines": {
+    "node": ">=24.22.2"
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "homepage": "https://github.com/karmaniverous/jeeves-runner#readme",
+  "keywords": [
+    "jeeves-runner",
+    "job-runner",
+    "sdk",
+    "client"
+  ],
+  "license": "BSD-3-Clause",
+  "name": "@karmaniverous/jeeves-runner-sdk",
+  "publishConfig": {
+    "access": "public"
   },
   "release-it": {
     "git": {
       "changelog": "npx git-cliff --unreleased --strip header",
       "commitMessage": "chore: release @karmaniverous/jeeves-runner-sdk v${version}",
-      "tagName": "sdk/${version}",
-      "requireBranch": "main"
+      "requireBranch": "main",
+      "tagName": "sdk/${version}"
     },
     "github": {
       "release": true,
@@ -74,8 +56,8 @@
       "releaseNotes": "npx git-cliff --tag sdk/${version} --unreleased --strip header"
     },
     "hooks": {
-      "before:init": [
-        "node ../../scripts/check-core-range.mjs"
+      "after:bump": [
+        "npm install --package-lock-only --ignore-scripts"
       ],
       "after:init": [
         "npm run lint",
@@ -83,21 +65,39 @@
         "npm run test",
         "npm run build"
       ],
-      "after:bump": [
-        "npm install --package-lock-only --ignore-scripts"
-      ],
-      "before:npm:release": [
-        "npx git-cliff --tag sdk/${version} -o CHANGELOG.md",
-        "git add -A"
-      ],
       "after:release": [
         "git switch -c release/sdk/${version}",
         "git push -u origin release/sdk/${version}",
         "git switch ${branchName}"
+      ],
+      "before:init": [
+        "node ../../scripts/check-core-range.mjs"
+      ],
+      "before:npm:release": [
+        "npx git-cliff --tag sdk/${version} -o CHANGELOG.md",
+        "git add -A"
       ]
     },
     "npm": {
       "publish": true
     }
-  }
+  },
+  "repository": {
+    "directory": "packages/sdk",
+    "type": "git",
+    "url": "git+https://github.com/karmaniverous/jeeves-runner.git"
+  },
+  "scripts": {
+    "build": "rimraf dist && cross-env NO_COLOR=1 rollup --config rollup.config.ts --configPlugin @rollup/plugin-typescript",
+    "changelog": "git-cliff -o CHANGELOG.md",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "release": "dotenvx run -f .env.local -- release-it",
+    "release:pre": "dotenvx run -f .env.local -- release-it --no-git.requireBranch --github.preRelease --preRelease",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "type": "module",
+  "types": "dist/index.d.ts",
+  "version": "0.1.0"
 }
