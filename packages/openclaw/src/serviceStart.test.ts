@@ -156,6 +156,16 @@ describe('serviceStartCommand', () => {
     expect(d.npmRootGlobal).toHaveBeenCalledOnce();
   });
 
+  it("makes npm's answer absolute", () => {
+    const d = deps([posix.resolve('rel/npm')], {
+      npmRootGlobal: () => 'rel/npm',
+    });
+
+    expect(serviceStartCommand(CONFIG, d)[1]).toBe(
+      cliUnder(posix.resolve('rel/npm')),
+    );
+  });
+
   it('refuses with only the prefix tried when npm gives no root', () => {
     expect(() =>
       serviceStartCommand(CONFIG, deps([], { npmRootGlobal: () => undefined })),
