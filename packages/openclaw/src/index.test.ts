@@ -64,7 +64,7 @@ describe('plugin register', () => {
       register(api);
     }).not.toThrow();
 
-    // 4 standard factory tools + 16 custom runner tools = 20
+    // 4 standard tools + 16 runner-entry tools = 20
     expect(tools.size).toBe(20);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toContain('configRoot not configured yet');

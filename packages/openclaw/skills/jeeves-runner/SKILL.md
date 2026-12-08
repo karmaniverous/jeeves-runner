@@ -340,11 +340,11 @@ Every route is declared in the runner's endpoint catalog (`RUNNER_CATALOG` in `@
 
 A `500` with **no** `code` is an unexpected failure (cause in the runner log). jeeves' `JEEVES_CONFIG_*` codes come from `runner_config` / `runner_config_apply`.
 
-TypeScript code should call the API through `@karmaniverous/jeeves-runner-sdk` (`createRunnerClient({ baseUrl })`): typed methods named after the catalog entries, input validated before sending, every failure a `RunnerError` carrying the body's `code` and `message` and the HTTP status. The plugin's tools and the CLI's `trigger` use it.
+TypeScript code should call the API through `@karmaniverous/jeeves-runner-sdk` (`createRunnerClient({ baseUrl })`): typed methods named after the catalog entries, input validated before sending, every failure a `RunnerError` carrying the body's `code` and `message` and the HTTP status. The CLI's `trigger` uses it; the plugin's tools are built by jeeves `createPluginToolset` from the same catalog.
 
 ## Tools
 
-The plugin registers 20 tools: 4 standard platform tools plus 16 custom runner tools across three tiers.
+The plugin registers 20 tools, all built from the runner's endpoint catalog: 4 standard platform tools plus 16 runner tools across three tiers.
 
 ### Standard Platform Tools
 

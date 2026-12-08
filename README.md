@@ -443,7 +443,7 @@ jeeves-runner is one component of a four-part platform:
 - ✅ Zod-validated configuration
 - ✅ Seed script for 27 existing n8n workflows
 - ✅ NSSM service deployment
-- ✅ OpenClaw plugin (`@karmaniverous/jeeves-runner-openclaw`) with 20 tools (4 standard + 16 custom)
+- ✅ OpenClaw plugin (`@karmaniverous/jeeves-runner-openclaw`) with 20 tools (4 standard + 16 runner tools), all built from the catalog by jeeves `createPluginToolset`
 - ✅ Job management API (create, update, delete, script update, enable/disable)
 - ✅ Queue and state inspection API (list queues, peek, query state/collections)
 - ✅ Dual-format scheduling (cron + RRStack)

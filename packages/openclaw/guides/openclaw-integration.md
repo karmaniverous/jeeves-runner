@@ -58,7 +58,7 @@ Every tool is built by jeeves `createPluginToolset` from the runner's endpoint c
 
 **Renamed in 0.13.0 ([#134](https://github.com/karmaniverous/jeeves-runner/issues/134)), no aliases:** `runner_jobs` → `runner_list_jobs`, `runner_trigger` → `runner_trigger_job`, `runner_runs` → `runner_job_runs`, `runner_enable` → `runner_enable_job`, `runner_disable` → `runner_disable_job`.
 
-The plugin registers 20 tools: 4 standard platform tools (via `createPluginToolset`) plus 16 custom runner tools across three tiers.
+The plugin registers 20 tools: 4 standard platform tools plus 16 runner tools across three tiers.
 
 ### Standard Platform Tools
 

@@ -2,7 +2,7 @@
 
 Endpoint catalog, OpenAPI document, configuration schema and types for jeeves-runner packages.
 
-The runner's HTTP API is described once, in `RUNNER_CATALOG`: one Zod-described entry per route (name, method, path, request and response schemas, kind, auth). The service registers and validates its routes from it, the OpenAPI document is generated from it, `@karmaniverous/jeeves-runner-sdk` builds its client from it and the OpenClaw plugin describes its tools with it. This package has no Fastify or OpenAPI runtime dependency.
+The runner's HTTP API is described once, in `RUNNER_CATALOG`: one Zod-described entry per route (name, method, path, request and response schemas, kind, auth). The service registers and validates its routes from it, the OpenAPI document is generated from it, `@karmaniverous/jeeves-runner-sdk` builds its client from it and the OpenClaw plugin builds its tools from it. This package has no Fastify or OpenAPI runtime dependency.
 
 ## Exports
 
@@ -102,4 +102,4 @@ To call the API, use `@karmaniverous/jeeves-runner-sdk`.
 
 - **Service** (`packages/service`) - registers every route from `RUNNER_CATALOG` with jeeves `registerCatalogRoutes` and serves `RUNNER_OPENAPI_DOCUMENT`; re-exports the config schema from `src/schemas/config.ts`.
 - **SDK** (`packages/sdk`) - builds its client from `RUNNER_CATALOG` with jeeves `createCatalogClient`.
-- **Plugin** (`packages/openclaw`) - tool descriptions and the standard tools come from `RUNNER_CATALOG`; tools call the SDK.
+- **Plugin** (`packages/openclaw`) - every tool (standard and runner) is built from `RUNNER_CATALOG` by jeeves `createPluginToolset`, named `runner_<entry in snake_case>`.

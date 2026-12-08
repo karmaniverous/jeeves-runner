@@ -7,10 +7,7 @@
 import {
   type CatalogToolSelection,
   createPluginToolset,
-  getPackageVersion,
-  type JeevesComponentDescriptor,
   type PluginApiUrlResolver,
-  RUNNER_PORT,
   type ToolDescriptor,
 } from '@karmaniverous/jeeves';
 import {
@@ -18,6 +15,8 @@ import {
   type RunnerEntryName,
   TRIGGER_TIMEOUT_MS,
 } from '@karmaniverous/jeeves-runner-core';
+
+import { descriptor } from './descriptor.js';
 
 /** `:id` of the job entries, exposed as `jobId`. */
 const JOB_ID = { inputAliases: { id: 'jobId' } } as const;
@@ -51,26 +50,6 @@ export const RUNNER_TOOLS = {
 } as const satisfies Partial<
   Record<RunnerEntryName, true | CatalogToolSelection>
 >;
-
-/** Plugin-side component descriptor (the service handles startup). */
-export const descriptor: JeevesComponentDescriptor = {
-  name: 'runner',
-  version: getPackageVersion(import.meta.url),
-  servicePackage: '@karmaniverous/jeeves-runner',
-  pluginPackage: '@karmaniverous/jeeves-runner-openclaw',
-  defaultPort: RUNNER_PORT,
-  // The plugin has no service-side config to validate. This pass-through
-  // schema satisfies the descriptor contract; the plugin's own config is
-  // validated by openclaw.plugin.json's configSchema.
-  configSchema: {
-    parse: (v: unknown) => v,
-    safeParse: (v: unknown) => ({ success: true as const, data: v }),
-  } as JeevesComponentDescriptor['configSchema'],
-  configFileName: 'config.json',
-  initTemplate: () => ({}),
-  startCommand: () => ['node', 'index.js'],
-  async run() {},
-};
 
 /**
  * All runner tools: `runner_status`, `runner_config`,
