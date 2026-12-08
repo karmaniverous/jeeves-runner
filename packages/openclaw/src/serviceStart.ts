@@ -89,7 +89,8 @@ const DEFAULT_DEPS: ServiceStartDeps = {
  * Global roots are tried as jeeves' content lookup tries them (jeeves spec
  * 5.5, 5.16): `JEEVES_GLOBAL_ROOT` alone when set (made absolute); otherwise
  * the running Node's prefix, then `npm root -g`, which runs only when the
- * prefix doesn't hold the service. The first root holding the CLI wins.
+ * prefix doesn't hold the service. Every root is made absolute and tried
+ * once; the first holding the CLI wins.
  *
  * @param configPath - The runner config file the service starts with.
  * @param deps - Environment, Node path, platform, npm and file check.
@@ -105,9 +106,14 @@ export function serviceStartCommand(
   const cliUnder = (root: string) =>
     path.join(root, ...SERVICE_DIR, ...SERVICE_CLI);
   const tried: string[] = [];
-  /** The command if `root` holds the CLI; else records the path tried. */
+  /**
+   * The command if `root` holds the CLI; else records the path tried. A
+   * root already tried (the Node prefix is usually npm's root too) is
+   * skipped, as jeeves skips it.
+   */
   const at = (root: string): string[] | undefined => {
-    const cli = cliUnder(root);
+    const cli = cliUnder(path.resolve(root));
+    if (tried.includes(cli)) return undefined;
     if (deps.exists(cli))
       return [deps.execPath, cli, 'start', '--config', configPath];
     tried.push(cli);
@@ -118,11 +124,11 @@ export function serviceStartCommand(
     const root = deps.npmRootGlobal();
     return root === undefined ? undefined : at(root);
   };
-  const configured = deps.env.JEEVES_GLOBAL_ROOT?.trim();
-  const command =
-    configured === undefined || configured === ''
-      ? (at(nodePrefixRoot(deps.execPath, deps.platform)) ?? atNpmRoot())
-      : at(path.resolve(configured));
+  // Read as jeeves reads it: any non-empty value is the setting.
+  const configured = deps.env.JEEVES_GLOBAL_ROOT;
+  const command = configured
+    ? at(configured)
+    : (at(nodePrefixRoot(deps.execPath, deps.platform)) ?? atNpmRoot());
   if (command) return command;
   throw new Error(
     `@karmaniverous/jeeves-runner is not installed globally for this Node (no ${tried.join(', ')}). Install it with \`npm install -g @karmaniverous/jeeves-runner\`, or set JEEVES_GLOBAL_ROOT to the global node_modules that holds it, then retry.`,

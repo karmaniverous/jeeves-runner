@@ -15,7 +15,7 @@ vi.mock('node:child_process', () => ({ spawnSync: vi.fn() }));
 const spawn = vi.mocked(spawnSync);
 
 /** Let npm answer `stdout` with `status`. */
-const npmAnswers = (status: number | null, stdout: string) =>
+const npmAnswers = (status: number | null, stdout: string | undefined) =>
   spawn.mockReturnValue({ status, stdout } as ReturnType<typeof spawnSync>);
 
 /** Run `fn` with `process.platform` set to `platform`. */
@@ -42,7 +42,8 @@ describe('npmRootGlobal', () => {
 
   it.each([
     { status: 1, stdout: '/ignored\n' },
-    { status: null, stdout: '' },
+    // A missing npm (ENOENT): spawnSync's real shape on Node 24.
+    { status: null, stdout: undefined },
     { status: 0, stdout: '  \n' },
   ])(
     'gives no root when npm exits $status with "$stdout"',

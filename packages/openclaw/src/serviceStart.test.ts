@@ -7,7 +7,7 @@
 import { execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, posix, resolve, win32 } from 'node:path';
+import { dirname, join, posix, win32 } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
@@ -90,7 +90,7 @@ describe('serviceStartCommand', () => {
 
   it('uses JEEVES_GLOBAL_ROOT alone when set: no prefix, no npm', () => {
     const d = deps(['/opt/node/lib/node_modules', '/npm/root'], {
-      env: { JEEVES_GLOBAL_ROOT: ' /custom/root ' },
+      env: { JEEVES_GLOBAL_ROOT: '/custom/root' },
     });
 
     expect(() => serviceStartCommand(CONFIG, d)).toThrow(
@@ -100,14 +100,14 @@ describe('serviceStartCommand', () => {
   });
 
   it('makes a relative JEEVES_GLOBAL_ROOT absolute', () => {
-    const root = resolve('rel/root');
+    const root = posix.resolve('rel/root');
     const d = deps([root], { env: { JEEVES_GLOBAL_ROOT: 'rel/root' } });
 
     expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder(root));
   });
 
-  it('treats a blank JEEVES_GLOBAL_ROOT as unset', () => {
-    const d = deps(['/npm/root'], { env: { JEEVES_GLOBAL_ROOT: '  ' } });
+  it('treats an empty JEEVES_GLOBAL_ROOT as unset, as jeeves does', () => {
+    const d = deps(['/npm/root'], { env: { JEEVES_GLOBAL_ROOT: '' } });
 
     expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder('/npm/root'));
   });
@@ -133,6 +133,27 @@ describe('serviceStartCommand', () => {
     expect(() => serviceStartCommand(CONFIG, deps([]))).toThrow(
       `@karmaniverous/jeeves-runner is not installed globally for this Node (no ${cliUnder('/opt/node/lib/node_modules')}, ${cliUnder('/npm/root')}). Install it with \`npm install -g @karmaniverous/jeeves-runner\`, or set JEEVES_GLOBAL_ROOT`,
     );
+  });
+
+  it('takes a whitespace-only JEEVES_GLOBAL_ROOT as the setting, as jeeves does', () => {
+    const d = deps(['/opt/node/lib/node_modules'], {
+      env: { JEEVES_GLOBAL_ROOT: '  ' },
+    });
+
+    expect(() => serviceStartCommand(CONFIG, d)).toThrow(
+      `(no ${cliUnder(posix.resolve('  '))}).`,
+    );
+    expect(d.npmRootGlobal).not.toHaveBeenCalled();
+  });
+
+  it('tries a root once when npm names the Node prefix (a standard install)', () => {
+    const prefix = '/opt/node/lib/node_modules';
+    const d = deps([], { npmRootGlobal: () => `${prefix}/` });
+
+    expect(() => serviceStartCommand(CONFIG, d)).toThrow(
+      `(no ${cliUnder(prefix)}).`,
+    );
+    expect(d.npmRootGlobal).toHaveBeenCalledOnce();
   });
 
   it('refuses with only the prefix tried when npm gives no root', () => {
