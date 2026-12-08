@@ -144,8 +144,8 @@ The runner exposes a REST API. Default bind address: `0.0.0.0` (all interfaces),
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/status` | Service status (`{ name, version, uptime, status, health }`) |
-| `GET` | `/config` | Query resolved config (optional `?path=` JSONPath) |
-| `POST` | `/config/apply` | Apply a config patch (`{ patch, replace? }`) |
+| `GET` | `/config` | Query resolved config (optional `?path=` JSONPath); secrets (`gatewayApiKey`) come back as `[REDACTED]` |
+| `POST` | `/config/apply` | Apply a config patch (`{ patch, replace? }`); a patch that writes `[REDACTED]` back at a secret is refused (400 `JEEVES_CONFIG_REDACTED_WRITE`) |
 | `GET` | `/jobs` | List all jobs with last run status |
 | `GET` | `/jobs/:id` | Single job detail |
 | `GET` | `/jobs/:id/runs` | Run history (paginated via `?limit=N`) |
@@ -400,7 +400,7 @@ Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is 
 | `shutdownGraceMs` | number | `30000` | Grace period for running jobs on shutdown |
 | `runners` | Record | `{}` | Custom command runners keyed by file extension |
 | `gatewayUrl` | string | `http://127.0.0.1:18789` | OpenClaw Gateway URL (for session jobs) |
-| `gatewayApiKey` | string | — | Gateway API key (falls back to `OPENCLAW_GATEWAY_TOKEN` env var) |
+| `gatewayApiKey` | string | — | Gateway API key (falls back to `OPENCLAW_GATEWAY_TOKEN` env var). Secret: the config API and `runner_config` return it redacted |
 | `scriptsDir` | string | — | jeeves-scripts repo dir; `sync-jobs` reads `node <scriptsDir>/bin/jeeves-scripts.js list --json` |
 | `jobsDir` | string | — | **Deprecated** (use `scriptsDir`). Directory of legacy job definition JSON files for `sync-jobs` |
 | `notifications.slackTokenPath` | string | — | Path to Slack bot token file |

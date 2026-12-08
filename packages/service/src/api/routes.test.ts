@@ -135,7 +135,7 @@ describe('API routes', () => {
     expect(scheduler.triggerJobMock).toHaveBeenCalledWith('test-job');
   });
 
-  it.each([
+  it.each<[string, Error, Record<string, unknown> & { statusCode: number }]>([
     [
       '404 RUNNER_JOB_NOT_FOUND for a missing job',
       new JobNotFoundError('nonexistent'),

@@ -44,7 +44,11 @@ export {
 export { RUNNER_OPENAPI_DOCUMENT } from './openapi.js';
 
 // Configuration
-export { type RunnerConfig, runnerConfigSchema } from './config.js';
+export {
+  RUNNER_SECRET_PATHS,
+  type RunnerConfig,
+  runnerConfigSchema,
+} from './config.js';
 
 // Deprecated (DD#86): response contracts and the endpoint list, superseded by
 // the catalog types above. `export *` because a named re-export of a

@@ -426,7 +426,7 @@ Create a new runner job. Requires `id`, `name`, `schedule`, and `script`.
 
 Update an existing job. Only supplied fields are changed (PATCH with partial body); omitted fields, including `enabled`, stay unchanged.
 
-**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in `jeeves-scripts.json` (`jobs.<id>.schedule`). Never hand-edit a launcher job's `script` or `args`.
+**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in the instance config (`{configRoot}/jeeves-scripts/config.json`; `jeeves-scripts.json` is only a pointer to it) with the jeeves-scripts CLI: `jeeves-scripts config set jobs.<id>.schedule '<json>'` (a dry run), the same with `--live`, then `jeeves-runner sync-jobs`. Never hand-edit a launcher job's `script` or `args`.
 
 - `jobId` (string, required) — The job to update
 - All fields from `runner_create_job` except `id` are accepted as optional updates
