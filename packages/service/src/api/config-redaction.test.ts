@@ -74,20 +74,31 @@ describe('config API redaction', () => {
     expect(written.gatewayApiKey).toBe(SECRET);
   });
 
-  it('POST /config/apply refuses the marker written back at a secret', async () => {
+  it('POST /config/apply refuses the marker written back at a secret (merge patch)', async () => {
+    await expectRefused({ patch: { gatewayApiKey: REDACTED } });
+  });
+
+  it('POST /config/apply refuses a GET, edit, replace: true round trip', async () => {
+    const got = await harness.app.inject({ url: '/config' });
+    const config = JSON.parse(got.body) as Record<string, unknown>;
+    expect(config.gatewayApiKey).toBe(REDACTED);
+
+    await expectRefused({ patch: { ...config, port: 4242 }, replace: true });
+  });
+
+  /** The apply is refused with the redacted-write code; the file is untouched. */
+  async function expectRefused(payload: Record<string, unknown>) {
+    const before = readFileSync(configPath, 'utf-8');
     const response = await harness.app.inject({
       method: 'POST',
       url: '/config/apply',
-      payload: { patch: { gatewayApiKey: REDACTED } },
+      payload,
     });
 
     expect(response.statusCode).toBe(400);
     expect((JSON.parse(response.body) as { code: string }).code).toBe(
       'JEEVES_CONFIG_REDACTED_WRITE',
     );
-    const written = JSON.parse(readFileSync(configPath, 'utf-8')) as {
-      gatewayApiKey: string;
-    };
-    expect(written.gatewayApiKey).toBe(SECRET);
-  });
+    expect(readFileSync(configPath, 'utf-8')).toBe(before);
+  }
 });

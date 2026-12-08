@@ -52,10 +52,12 @@ The document is committed as `openapi.json` and regenerated with `npm run openap
 
 #### Configuration
 
-| Export               | Description                                  |
-| -------------------- | -------------------------------------------- |
+| Export | Description |
+| --- | --- |
 | `runnerConfigSchema` | Zod schema for the full runner configuration |
-| `RunnerConfig`       | Inferred TypeScript type from the schema     |
+| `RunnerConfig` | Inferred TypeScript type from the schema |
+| `RUNNER_SECRET_PATHS` | Dot paths of the config's secret values (`['gatewayApiKey']`): the config API redacts them. Add every new secret field here |
+| `TRIGGER_TIMEOUT_MS` | Client timeout of `triggerJob` (`POST /jobs/:id/run`): 30 minutes, used by the SDK and the plugin's `runner_trigger_job` |
 
 #### Canonical schemas
 

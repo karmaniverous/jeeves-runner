@@ -354,17 +354,17 @@ Service status check. Returns `{ name, version, uptime, status, health }` where 
 
 #### `runner_config`
 
-Query resolved service configuration. Supports optional JSONPath filtering.
+Query resolved service configuration. Supports optional JSONPath filtering. Secrets (`gatewayApiKey`) come back as `[REDACTED]`, whole or through any JSONPath.
 
 #### `runner_config_apply`
 
-Apply a configuration patch to the running service. Supports merge or full replace.
+Apply a configuration patch (`config`) to the running service. Supports merge or full replace (`replace: true`). Never send `[REDACTED]` back at a secret: the apply is refused (`JEEVES_CONFIG_REDACTED_WRITE`) and nothing is written. Leave the secret out of the patch, or send its real value.
 
 #### `runner_service`
 
 System service management (install, uninstall, start, stop, restart, status).
 
-### Custom Monitoring Tools
+### Monitoring Tools
 
 #### `runner_list_jobs`
 
@@ -426,7 +426,7 @@ Create a new runner job. Requires `id`, `name`, `schedule`, and `script`.
 
 Update an existing job. Only supplied fields are changed (PATCH with partial body); omitted fields, including `enabled`, stay unchanged.
 
-**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in the instance config (`{configRoot}/jeeves-scripts/config.json`; `jeeves-scripts.json` is only a pointer to it) with the jeeves-scripts CLI: `jeeves-scripts config set jobs.<id>.schedule '<json>'` (a dry run), the same with `--live`, then `jeeves-runner sync-jobs`. Never hand-edit a launcher job's `script` or `args`.
+**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in the instance config (`{configRoot}/jeeves-scripts/config.json`; `jeeves-scripts.json` is only a pointer to it) with the jeeves-scripts CLI: `jeeves-scripts config set jobs.<id>.schedule '<json>'` (a dry run), the same with `--live`, then `jeeves-runner sync-jobs -c <runner config> --dry-run` to review and the same without `--dry-run` to apply (always name the runner config; see _sync-jobs_ below). Never hand-edit a launcher job's `script` or `args`.
 
 - `jobId` (string, required) — The job to update
 - All fields from `runner_create_job` except `id` are accepted as optional updates

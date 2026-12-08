@@ -11,9 +11,10 @@
  * the entry's `limit`, `order` and `path`: the approved deltas in
  * {@link ADDED_PARAMETERS} and the PR.
  *
- * One request delta: `runner_trigger`, `runner_enable` and `runner_disable`
- * sent an empty JSON body `{}`; the SDK sends none, as their catalog entries
- * declare no body. The routes ignore any body (the service's wire scenarios
+ * One request delta: `runner_trigger_job`, `runner_enable_job` and
+ * `runner_disable_job` (0.12.0-0 `runner_trigger`, `runner_enable`,
+ * `runner_disable`) sent an empty JSON body `{}`; jeeves' catalog tools send
+ * none, as their catalog entries declare no body. The routes ignore any body (the service's wire scenarios
  * `triggerJob no body` and `enableJob no body` get the same replies).
  *
  * Error-text deltas (DD#96, #136): the runner's error bodies are now
@@ -64,7 +65,7 @@ const baseline = {
   })),
 };
 
-/** Tools whose 0.12.0-0 requests carried an empty body the SDK omits. */
+/** Tools whose 0.12.0-0 requests carried an empty body the catalog tools omit. */
 const EMPTY_BODY_TOOLS = new Set([
   'runner_trigger_job',
   'runner_enable_job',
@@ -72,7 +73,7 @@ const EMPTY_BODY_TOOLS = new Set([
 ]);
 
 /**
- * The 0.12.0-0 record, less the empty body the SDK no longer sends.
+ * The 0.12.0-0 record, less the empty body the catalog tools no longer send.
  *
  * @param tool - Tool name.
  * @param record - Recorded call.
@@ -150,12 +151,11 @@ describe('runner tools keep the 0.12.0-0 surface', () => {
     expect(
       recorded.definitions.map((d) => d.name).filter((n) => nameNow(n) !== n),
     ).toEqual(Object.keys(RENAMED));
-    expect(current.map((d) => d.name)).not.toEqual(
-      expect.arrayContaining(Object.keys(RENAMED)),
-    );
+    const names = current.map((d) => d.name);
+    for (const old of Object.keys(RENAMED)) expect(names).not.toContain(old);
   });
 
-  it('registers the same 16 tools (renamed) with the same descriptions, now in catalog order', () => {
+  it('registers the same 16 tools (renamed) with the same descriptions (order: runnerToolset.test)', () => {
     const byName = (a: { name: string }, b: { name: string }) =>
       a.name.localeCompare(b.name);
     expect(

@@ -88,10 +88,18 @@ describe('createRunnerToolset', () => {
   });
 
   it.each([
-    ['runner_trigger_job', { jobId: 'a' }, TRIGGER_TIMEOUT_MS],
-    ['runner_job_runs', { jobId: 'a' }, DEFAULT_FETCH_TIMEOUT_MS],
-    ['runner_list_jobs', {}, DEFAULT_FETCH_TIMEOUT_MS],
-  ])('%s aborts after %j ms', async (name, params, ms) => {
+    {
+      name: 'runner_trigger_job',
+      params: { jobId: 'a' },
+      ms: TRIGGER_TIMEOUT_MS,
+    },
+    {
+      name: 'runner_job_runs',
+      params: { jobId: 'a' },
+      ms: DEFAULT_FETCH_TIMEOUT_MS,
+    },
+    { name: 'runner_list_jobs', params: {}, ms: DEFAULT_FETCH_TIMEOUT_MS },
+  ])('$name aborts after $ms ms', async ({ name, params, ms }) => {
     const timeout = vi.spyOn(AbortSignal, 'timeout');
     reply({});
 
@@ -101,18 +109,43 @@ describe('createRunnerToolset', () => {
   });
 
   it.each([
-    ['runner_trigger_job', { jobId: 'a b' }, 'POST', '/jobs/a%20b/run'],
-    [
-      'runner_job_runs',
-      { jobId: 'a', limit: 5 },
-      'GET',
-      '/jobs/a/runs?limit=5',
-    ],
-    ['runner_enable_job', { jobId: 'a' }, 'PATCH', '/jobs/a/enable'],
-    ['runner_delete_job', { jobId: 'a' }, 'DELETE', '/jobs/a'],
-    ['runner_queue_status', { queueName: 'q' }, 'GET', '/queues/q/status'],
-    ['runner_query_state', { namespace: 'n' }, 'GET', '/state/n'],
-  ])('%s sends %s %s', async (name, params, method, path) => {
+    {
+      name: 'runner_trigger_job',
+      params: { jobId: 'a b' },
+      method: 'POST',
+      path: '/jobs/a%20b/run',
+    },
+    {
+      name: 'runner_job_runs',
+      params: { jobId: 'a', limit: 5 },
+      method: 'GET',
+      path: '/jobs/a/runs?limit=5',
+    },
+    {
+      name: 'runner_enable_job',
+      params: { jobId: 'a' },
+      method: 'PATCH',
+      path: '/jobs/a/enable',
+    },
+    {
+      name: 'runner_delete_job',
+      params: { jobId: 'a' },
+      method: 'DELETE',
+      path: '/jobs/a',
+    },
+    {
+      name: 'runner_queue_status',
+      params: { queueName: 'q' },
+      method: 'GET',
+      path: '/queues/q/status',
+    },
+    {
+      name: 'runner_query_state',
+      params: { namespace: 'n' },
+      method: 'GET',
+      path: '/state/n',
+    },
+  ])('$name sends $method $path', async ({ name, params, method, path }) => {
     reply({});
 
     const result = await call(name, params);

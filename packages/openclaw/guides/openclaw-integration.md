@@ -70,7 +70,7 @@ Get service status including version, uptime, and health metrics (`{ name, versi
 
 #### `runner_config`
 
-Query resolved service configuration. Supports optional JSONPath filtering.
+Query resolved service configuration. Supports optional JSONPath filtering. Secrets (`gatewayApiKey`) come back as `[REDACTED]`, whole or through any JSONPath.
 
 **Parameters:** None (or optional JSONPath)
 
@@ -80,8 +80,10 @@ Apply a configuration patch to the running service.
 
 | Parameter | Type      | Required | Description                              |
 | --------- | --------- | -------- | ---------------------------------------- |
-| `patch`   | `object`  | Yes      | Configuration fields to update           |
+| `config`  | `object`  | Yes      | Configuration fields to update           |
 | `replace` | `boolean` | No       | Replace entire config instead of merging |
+
+A patch that carries `[REDACTED]` at a secret path (a `runner_config` → edit → apply round trip) is refused with `JEEVES_CONFIG_REDACTED_WRITE`, and nothing is written.
 
 #### `runner_service`
 
@@ -91,7 +93,7 @@ System service management (install, uninstall, start, stop, restart, status).
 | --------- | -------- | -------- | ------------------------- |
 | `action`  | `string` | Yes      | Service action to perform |
 
-### Custom Monitoring Tools
+### Monitoring Tools
 
 #### `runner_list_jobs`
 

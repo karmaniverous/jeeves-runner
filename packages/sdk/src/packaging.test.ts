@@ -38,7 +38,7 @@ describe('packaging', () => {
       '@karmaniverous/jeeves',
       '@karmaniverous/jeeves-runner-core',
     ]);
-    // Pinned to a minor while jeeves is 0.x (#145): `^0.14.0` admits 0.14
+    // Pinned to a minor while jeeves is 0.x (#145): `^0.N.0` admits 0.N
     // patches only.
     expect(pkg.dependencies['@karmaniverous/jeeves']).toMatch(
       /^\^0\.\d+\.\d+$/,
