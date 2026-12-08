@@ -50,9 +50,13 @@ The plugin is configured via `plugins.entries` in `openclaw.json` (written by `j
 
 ## Platform Integration
 
-The plugin writes no workspace files. Static platform content (the SOUL/AGENTS managed blocks) is rendered by `jeeves install`; live runner state is served by the tools (`runner_status`, `runner_jobs`, …). The consumer skill ships via the manifest's `skills` field.
+The plugin writes no workspace files. Static platform content (the SOUL/AGENTS managed blocks) is rendered by `jeeves install`; live runner state is served by the tools (`runner_status`, `runner_list_jobs`, …). The consumer skill ships via the manifest's `skills` field.
 
 ## Available Tools
+
+Every tool is built by jeeves `createPluginToolset` from the runner's endpoint catalog (`RUNNER_CATALOG`): its name is `runner_<catalog entry in snake_case>`, its description and parameters come from the entry, and job and queue path parameters are exposed as `jobId` and `queueName`. `runner_trigger_job` waits up to 30 minutes for the job to finish; every other tool waits 120 s (`runner_status` 5 s). Parameters with a default (such as `runner_create_job`'s `type`, `source_type`, `overlap_policy` and `enabled`) may be left out; the service applies the default.
+
+**Renamed in 0.13.0 ([#134](https://github.com/karmaniverous/jeeves-runner/issues/134)), no aliases:** `runner_jobs` → `runner_list_jobs`, `runner_trigger` → `runner_trigger_job`, `runner_runs` → `runner_job_runs`, `runner_enable` → `runner_enable_job`, `runner_disable` → `runner_disable_job`.
 
 The plugin registers 20 tools: 4 standard platform tools (via `createPluginToolset`) plus 16 custom runner tools across three tiers.
 
@@ -89,13 +93,13 @@ System service management (install, uninstall, start, stop, restart, status).
 
 ### Custom Monitoring Tools
 
-#### `runner_jobs`
+#### `runner_list_jobs`
 
 List all jobs with enabled state, schedule, last run status, and last run time.
 
 **Parameters:** None
 
-#### `runner_trigger`
+#### `runner_trigger_job`
 
 Manually trigger a job. Blocks until the job completes.
 
@@ -103,7 +107,7 @@ Manually trigger a job. Blocks until the job completes.
 | --------- | -------- | -------- | --------------------- |
 | `jobId`   | `string` | Yes      | The job ID to trigger |
 
-#### `runner_runs`
+#### `runner_job_runs`
 
 Get recent run history for a job.
 
@@ -120,7 +124,7 @@ Get full configuration for a single job.
 | --------- | -------- | -------- | ----------- |
 | `jobId`   | `string` | Yes      | The job ID  |
 
-#### `runner_enable`
+#### `runner_enable_job`
 
 Enable a disabled job. Takes effect immediately.
 
@@ -128,7 +132,7 @@ Enable a disabled job. Takes effect immediately.
 | --------- | -------- | -------- | -------------------- |
 | `jobId`   | `string` | Yes      | The job ID to enable |
 
-#### `runner_disable`
+#### `runner_disable_job`
 
 Disable a job. It will not run until re-enabled.
 

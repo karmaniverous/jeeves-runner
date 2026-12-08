@@ -63,19 +63,19 @@ const runnerError = (
 export const TOOL_SCENARIOS: readonly ToolScenario[] = [
   {
     name: 'jobs',
-    tool: 'runner_jobs',
+    tool: 'runner_list_jobs',
     params: {},
     reply: json({ jobs: [{ ...JOB_ROW, last_status: 'ok', last_run: null }] }),
   },
   {
     name: 'trigger',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a/b' },
     reply: json({ result: RESULT }),
   },
   {
     name: 'trigger 404',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'nope' },
     reply: runnerError(
       404,
@@ -86,7 +86,7 @@ export const TOOL_SCENARIOS: readonly ToolScenario[] = [
   },
   {
     name: 'trigger 409',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a' },
     reply: runnerError(
       409,
@@ -97,7 +97,7 @@ export const TOOL_SCENARIOS: readonly ToolScenario[] = [
   },
   {
     name: 'trigger 500 Fastify default body',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a' },
     reply: runnerError(
       500,
@@ -108,37 +108,37 @@ export const TOOL_SCENARIOS: readonly ToolScenario[] = [
   },
   {
     name: 'trigger 502 non-JSON body',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a' },
     reply: { status: 502, body: 'Bad gateway' },
   },
   {
     name: 'trigger refused',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a' },
     reply: { reject: 'refused' },
   },
   {
     name: 'trigger timeout',
-    tool: 'runner_trigger',
+    tool: 'runner_trigger_job',
     params: { jobId: 'a' },
     reply: { reject: 'timeout' },
   },
   {
     name: 'jobs non-JSON 2xx',
-    tool: 'runner_jobs',
+    tool: 'runner_list_jobs',
     params: {},
     reply: { status: 200, body: 'not json' },
   },
   {
     name: 'runs',
-    tool: 'runner_runs',
+    tool: 'runner_job_runs',
     params: { jobId: 'a', limit: 5 },
     reply: json({ runs: [] }),
   },
   {
     name: 'runs no limit',
-    tool: 'runner_runs',
+    tool: 'runner_job_runs',
     params: { jobId: 'a' },
     reply: json({ runs: [] }),
   },
@@ -161,13 +161,13 @@ export const TOOL_SCENARIOS: readonly ToolScenario[] = [
   },
   {
     name: 'enable',
-    tool: 'runner_enable',
+    tool: 'runner_enable_job',
     params: { jobId: 'a' },
     reply: OK,
   },
   {
     name: 'disable',
-    tool: 'runner_disable',
+    tool: 'runner_disable_job',
     params: { jobId: 'a' },
     reply: OK,
   },

@@ -35,12 +35,12 @@
       "runner_update_job",
       "runner_delete_job",
       "runner_update_script",
-      "runner_jobs",
-      "runner_trigger",
-      "runner_runs",
+      "runner_list_jobs",
+      "runner_trigger_job",
+      "runner_job_runs",
       "runner_job_detail",
-      "runner_enable",
-      "runner_disable"
+      "runner_enable_job",
+      "runner_disable_job"
     ]
   },
   "uiHints": {

@@ -413,6 +413,8 @@ Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is 
 
 The `@karmaniverous/jeeves-runner-openclaw` package provides an OpenClaw plugin that exposes runner management tools to your agent. It is a standard OpenClaw plugin installed by `jeeves install` (or `openclaw plugins install`); it writes no workspace files, and its `configRoot` (plugin config or `JEEVES_CONFIG_ROOT`) is resolved lazily, so it installs cleanly before its config exists. See the [OpenClaw Integration Guide](packages/openclaw/guides/openclaw-integration.md) for setup and usage.
 
+Every tool is built by jeeves `createPluginToolset` from the runner's endpoint catalog and is named `runner_<catalog entry in snake_case>` (`runner_list_jobs`, `runner_trigger_job`, ...). Five tools were renamed to that convention ([#134](https://github.com/karmaniverous/jeeves-runner/issues/134)), with no aliases for the old names: `runner_jobs` → `runner_list_jobs`, `runner_trigger` → `runner_trigger_job`, `runner_runs` → `runner_job_runs`, `runner_enable` → `runner_enable_job`, `runner_disable` → `runner_disable_job`. Update prompts, skills and job scripts that name the old ones.
+
 ## The Jeeves Platform
 
 jeeves-runner is one component of a four-part platform:
@@ -482,7 +484,7 @@ npm run typecheck   # TypeScript (noEmit)
 
 ## Releasing
 
-Each package is released on its own with `npm run release` from its directory, in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service and plugin also depend on `@karmaniverous/jeeves-runner-sdk` by range. Their `release-it` `before:init` hooks run `scripts/check-core-range.mjs` once per range (`--core ../sdk/package.json` for the SDK range), which stops the release before any bump if a range does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
+Each package is released on its own with `npm run release` from its directory, in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Their `release-it` `before:init` hooks run `scripts/check-core-range.mjs` once per range (`--core ../sdk/package.json` for the SDK range), which stops the release before any bump if a range does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
 
 ## License
 

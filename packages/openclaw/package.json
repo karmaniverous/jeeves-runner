@@ -46,10 +46,8 @@
     ]
   },
   "dependencies": {
-    "@karmaniverous/jeeves": "^0.14.0",
-    "@karmaniverous/jeeves-runner-core": "^0.6.0",
-    "@karmaniverous/jeeves-runner-sdk": "^0.1.0",
-    "zod": "^4.6.7"
+    "@karmaniverous/jeeves": "^0.15.0",
+    "@karmaniverous/jeeves-runner-core": "^0.6.0"
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "^2.38.2",
@@ -89,8 +87,7 @@
     },
     "hooks": {
       "before:init": [
-        "node ../../scripts/check-core-range.mjs",
-        "node ../../scripts/check-core-range.mjs --core ../sdk/package.json"
+        "node ../../scripts/check-core-range.mjs"
       ],
       "after:init": [
         "npm run lint",

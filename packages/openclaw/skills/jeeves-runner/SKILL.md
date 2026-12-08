@@ -42,8 +42,8 @@ To remove: `openclaw plugins uninstall jeeves-runner-openclaw`.
 If the runner service is already running and healthy:
 
 1. Call `runner_status` to verify the service is up and check job counts
-2. Call `runner_jobs` to see all registered jobs and their last run status
-3. Use `runner_trigger` to manually fire a job, `runner_runs` for history
+2. Call `runner_list_jobs` to see all registered jobs and their last run status
+3. Use `runner_trigger_job` to manually fire a job, `runner_job_runs` for history
 
 ## Bootstrap (First-Time Setup)
 
@@ -276,7 +276,7 @@ After adding the job, trigger it manually to verify:
 jeeves-runner trigger -i my-first-job -c /path/to/config.json
 ```
 
-Or use `runner_trigger` with `jobId: "my-first-job"`.
+Or use `runner_trigger_job` with `jobId: "my-first-job"`.
 
 ### Step 8: Integrate with jeeves-watcher (Optional)
 
@@ -336,7 +336,7 @@ Every route is declared in the runner's endpoint catalog (`RUNNER_CATALOG` in `@
 | `RUNNER_JOB_NOT_FOUND` | 404 | no job with that id |
 | `RUNNER_JOB_EXISTS` | 409 | `runner_create_job` with an id that already exists: update it instead |
 | `RUNNER_MAX_CONCURRENCY` | 409 | trigger refused at `maxConcurrency` (not recorded as a run); retry later |
-| `RUNNER_TRIGGER_FAILED` | 500 | trigger failed otherwise; the message is fixed, so read `runner_runs` for the run's own error (a started run is recorded as `error` and alerted to its failure channel), or the runner log |
+| `RUNNER_TRIGGER_FAILED` | 500 | trigger failed otherwise; the message is fixed, so read `runner_job_runs` for the run's own error (a started run is recorded as `error` and alerted to its failure channel), or the runner log |
 
 A `500` with **no** `code` is an unexpected failure (cause in the runner log). jeeves' `JEEVES_CONFIG_*` codes come from `runner_config` / `runner_config_apply`.
 
@@ -366,17 +366,17 @@ System service management (install, uninstall, start, stop, restart, status).
 
 ### Custom Monitoring Tools
 
-#### `runner_jobs`
+#### `runner_list_jobs`
 
 List all jobs with enabled state, schedule, last run status, and last run time.
 
-#### `runner_trigger`
+#### `runner_trigger_job`
 
 Manually trigger a job by ID. Blocks until the job completes and returns the run result (status, duration, exit code). The tool waits up to 30 minutes; a longer job keeps running to its own timeout. Failures come back as `Error: HTTP 404: ...` (unknown job), `Error: HTTP 409: ...` (runner at `maxConcurrency`; try later) or `Error: HTTP 500: ...`.
 
 - `jobId` (string, required)
 
-#### `runner_runs`
+#### `runner_job_runs`
 
 Get recent run history for a job.
 
@@ -389,13 +389,13 @@ Get full configuration for a single job.
 
 - `jobId` (string, required)
 
-#### `runner_enable`
+#### `runner_enable_job`
 
 Enable a disabled job. Takes effect immediately (PATCH method).
 
 - `jobId` (string, required)
 
-#### `runner_disable`
+#### `runner_disable_job`
 
 Disable a job. Takes effect immediately (PATCH method).
 
@@ -549,7 +549,7 @@ Check the `script` column in the `jobs` table. If pointing to a stale path, upda
 
 ### All jobs failing after service restart
 
-Check that job script paths in the database are still valid. Use `runner_jobs` to list all jobs and `runner_job_detail` to inspect individual script paths. Update stale paths with `runner_update_script`.
+Check that job script paths in the database are still valid. Use `runner_list_jobs` to list all jobs and `runner_job_detail` to inspect individual script paths. Update stale paths with `runner_update_script`.
 
 ### Notifications not sending
 
@@ -565,7 +565,7 @@ Common causes:
 
 ### High error rate
 
-Use `runner_runs` on failing jobs to see error messages. Common patterns:
+Use `runner_job_runs` on failing jobs to see error messages. Common patterns:
 
 - Script path changed → use `runner_update_script` to fix
 - External API rate limited → add backoff/retry in the script
