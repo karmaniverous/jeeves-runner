@@ -362,7 +362,7 @@ Apply a configuration patch (`config`) to the running service. Supports merge or
 
 #### `runner_service`
 
-System service management (install, uninstall, start, stop, restart, status). `install` needs `@karmaniverous/jeeves-runner` installed globally (found through `JEEVES_GLOBAL_ROOT`, else `npm root -g`) and registers `node <its CLI> start --config {configRoot}/jeeves-runner/config.json`; when the service isn't installed it fails with that reason and registers nothing.
+System service management (install, uninstall, start, stop, restart, status). `install` needs `@karmaniverous/jeeves-runner` installed globally for the gateway's Node (found through `JEEVES_GLOBAL_ROOT` alone when set, else that Node's global `node_modules`, then `npm root -g`) and registers `<node> <its CLI> start --config {configRoot}/jeeves-runner/config.json`; when the service isn't found it fails naming the paths it tried and registers nothing. Paths with spaces (e.g. `C:\Program Files\nodejs`) are passed to NSSM and systemd unquoted and won't start; see the plugin guide.
 
 ### Monitoring Tools
 

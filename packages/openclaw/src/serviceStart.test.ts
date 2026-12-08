@@ -1,89 +1,151 @@
 /**
- * Tests for the service start command `runner_service install` registers: absolute node and CLI paths, the global root from `JEEVES_GLOBAL_ROOT` or `npm root -g`, and clear errors instead of a service that can't start.
+ * Tests for the service start command `runner_service install` registers: absolute node and CLI paths, global roots tried as jeeves tries them (`JEEVES_GLOBAL_ROOT` alone, else the Node prefix, then `npm root -g`), and a refusal naming the roots tried instead of a service that can't start.
+ *
+ * @module serviceStart.test
  */
 
 import { execSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { dirname, join, posix, resolve, win32 } from 'node:path';
 
 import { describe, expect, it, vi } from 'vitest';
 
 import { descriptor } from './descriptor.js';
 import {
-  SERVICE_CLI,
+  nodePrefixRoot,
   serviceStartCommand,
   type ServiceStartDeps,
 } from './serviceStart.js';
 
-const NODE = '/opt/node/bin/node';
 const CONFIG = '/etc/jeeves/jeeves-runner/config.json';
-const cliUnder = (root: string) =>
-  join(root, '@karmaniverous', 'jeeves-runner', SERVICE_CLI);
+const CLI = [
+  '@karmaniverous',
+  'jeeves-runner',
+  'dist',
+  'cli',
+  'jeeves-runner',
+  'index.js',
+];
+const cliUnder = (root: string, path = posix) => path.join(root, ...CLI);
 
-/** Deps with the service installed under `installedRoot`. */
+/** POSIX deps: node in /opt/node/bin, the service installed under `installed`. */
 function deps(
-  over: Partial<ServiceStartDeps> & { installedRoot?: string } = {},
+  installed: string[],
+  over: Partial<ServiceStartDeps> = {},
 ): ServiceStartDeps & { npmRootGlobal: ReturnType<typeof vi.fn> } {
-  const installedRoot = over.installedRoot ?? '/usr/lib/node_modules';
+  const npm = over.npmRootGlobal ?? (() => '/npm/root');
   return {
     env: {},
-    execPath: NODE,
-    exists: (p) => p === cliUnder(installedRoot),
+    execPath: '/opt/node/bin/node',
+    platform: 'linux',
+    exists: (p) => installed.some((root) => p === cliUnder(root)),
     ...over,
-    npmRootGlobal: vi.fn(over.npmRootGlobal ?? (() => '/usr/lib/node_modules')),
+    npmRootGlobal: vi.fn(npm),
   };
 }
 
+describe('nodePrefixRoot', () => {
+  it.each([
+    {
+      platform: 'linux',
+      execPath: '/opt/node/bin/node',
+      root: '/opt/node/lib/node_modules',
+    },
+    {
+      platform: 'darwin',
+      execPath: '/usr/local/bin/node',
+      root: '/usr/local/lib/node_modules',
+    },
+    {
+      platform: 'win32',
+      execPath: 'C:\\nodejs\\node.exe',
+      root: 'C:\\nodejs\\node_modules',
+    },
+  ] as const)('$platform: $root', ({ platform, execPath, root }) => {
+    expect(nodePrefixRoot(execPath, platform)).toBe(root);
+  });
+});
+
 describe('serviceStartCommand', () => {
-  it('runs the globally installed CLI with absolute node, as the service descriptor does', () => {
-    expect(serviceStartCommand(CONFIG, deps())).toEqual([
-      NODE,
-      cliUnder('/usr/lib/node_modules'),
+  it("runs the Node prefix's CLI with absolute node, without spawning npm", () => {
+    const d = deps(['/opt/node/lib/node_modules']);
+
+    expect(serviceStartCommand(CONFIG, d)).toEqual([
+      '/opt/node/bin/node',
+      cliUnder('/opt/node/lib/node_modules'),
       'start',
       '--config',
       CONFIG,
     ]);
-  });
-
-  it('uses JEEVES_GLOBAL_ROOT when set, without spawning npm', () => {
-    const d = deps({
-      env: { JEEVES_GLOBAL_ROOT: ' /custom/root ' },
-      installedRoot: '/custom/root',
-    });
-
-    expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder('/custom/root'));
     expect(d.npmRootGlobal).not.toHaveBeenCalled();
   });
 
-  it('falls back to npm root -g when JEEVES_GLOBAL_ROOT is blank', () => {
-    const d = deps({ env: { JEEVES_GLOBAL_ROOT: '  ' } });
+  it('falls back to npm root -g when the Node prefix does not hold the service', () => {
+    const d = deps(['/npm/root']);
 
-    expect(serviceStartCommand(CONFIG, d)[1]).toBe(
-      cliUnder('/usr/lib/node_modules'),
-    );
+    expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder('/npm/root'));
     expect(d.npmRootGlobal).toHaveBeenCalledOnce();
   });
 
-  it('refuses when the global root cannot be found', () => {
-    expect(() =>
-      serviceStartCommand(CONFIG, deps({ npmRootGlobal: () => undefined })),
-    ).toThrow(/Cannot find the global npm root: set JEEVES_GLOBAL_ROOT/);
+  it('uses JEEVES_GLOBAL_ROOT alone when set: no prefix, no npm', () => {
+    const d = deps(['/opt/node/lib/node_modules', '/npm/root'], {
+      env: { JEEVES_GLOBAL_ROOT: ' /custom/root ' },
+    });
+
+    expect(() => serviceStartCommand(CONFIG, d)).toThrow(
+      `(no ${cliUnder('/custom/root')})`,
+    );
+    expect(d.npmRootGlobal).not.toHaveBeenCalled();
   });
 
-  it('refuses when the service is not installed under the root', () => {
-    expect(() =>
-      serviceStartCommand(CONFIG, deps({ installedRoot: '/elsewhere' })),
-    ).toThrow(
-      `@karmaniverous/jeeves-runner is not installed globally (no ${cliUnder('/usr/lib/node_modules')})`,
+  it('makes a relative JEEVES_GLOBAL_ROOT absolute', () => {
+    const root = resolve('rel/root');
+    const d = deps([root], { env: { JEEVES_GLOBAL_ROOT: 'rel/root' } });
+
+    expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder(root));
+  });
+
+  it('treats a blank JEEVES_GLOBAL_ROOT as unset', () => {
+    const d = deps(['/npm/root'], { env: { JEEVES_GLOBAL_ROOT: '  ' } });
+
+    expect(serviceStartCommand(CONFIG, d)[1]).toBe(cliUnder('/npm/root'));
+  });
+
+  it('builds Windows paths on win32', () => {
+    const root = 'C:\\nodejs\\node_modules';
+    const d = deps([], {
+      execPath: 'C:\\nodejs\\node.exe',
+      platform: 'win32',
+      exists: (p) => p === cliUnder(root, win32),
+    });
+
+    expect(serviceStartCommand('C:\\cfg\\config.json', d)).toEqual([
+      'C:\\nodejs\\node.exe',
+      cliUnder(root, win32),
+      'start',
+      '--config',
+      'C:\\cfg\\config.json',
+    ]);
+  });
+
+  it('refuses, naming every root tried, when none holds the service', () => {
+    expect(() => serviceStartCommand(CONFIG, deps([]))).toThrow(
+      `@karmaniverous/jeeves-runner is not installed globally for this Node (no ${cliUnder('/opt/node/lib/node_modules')}, ${cliUnder('/npm/root')}). Install it with \`npm install -g @karmaniverous/jeeves-runner\`, or set JEEVES_GLOBAL_ROOT`,
     );
+  });
+
+  it('refuses with only the prefix tried when npm gives no root', () => {
+    expect(() =>
+      serviceStartCommand(CONFIG, deps([], { npmRootGlobal: () => undefined })),
+    ).toThrow(`(no ${cliUnder('/opt/node/lib/node_modules')})`);
   });
 });
 
 describe('descriptor.startCommand (real file system and npm)', () => {
   it('builds the command for a service installed under JEEVES_GLOBAL_ROOT', () => {
     const root = mkdtempSync(join(tmpdir(), 'jr-global-'));
-    const cli = cliUnder(root);
+    const cli = join(root, ...CLI);
     mkdirSync(dirname(cli), { recursive: true });
     writeFileSync(cli, '');
     vi.stubEnv('JEEVES_GLOBAL_ROOT', root);
@@ -101,13 +163,16 @@ describe('descriptor.startCommand (real file system and npm)', () => {
     }
   });
 
-  it('asks npm for the global root when JEEVES_GLOBAL_ROOT is unset', () => {
+  it("looks in this Node's prefix and npm's root when JEEVES_GLOBAL_ROOT is unset", () => {
     const npmRoot = execSync('npm root -g', { encoding: 'utf8' }).trim();
-    const cli = cliUnder(npmRoot);
+    const prefix = join(
+      nodePrefixRoot(process.execPath, process.platform),
+      ...CLI,
+    );
     vi.stubEnv('JEEVES_GLOBAL_ROOT', '');
     try {
-      // The CLI path if the service is installed globally here, else the
-      // refusal naming that path: either way the path is npm's.
+      // A CLI path from one of the two if the service is installed
+      // globally here; else the refusal naming what was tried.
       const outcome = (() => {
         try {
           return descriptor.startCommand(CONFIG)[1];
@@ -115,7 +180,9 @@ describe('descriptor.startCommand (real file system and npm)', () => {
           return String(error);
         }
       })();
-      expect(outcome).toContain(cli);
+      expect(
+        [prefix, join(npmRoot, ...CLI)].some((p) => outcome.includes(p)),
+      ).toBe(true);
     } finally {
       vi.unstubAllEnvs();
     }

@@ -1,65 +1,80 @@
 /**
- * Tests for `serviceStartCommand`'s default `npm root -g` lookup, with `spawnSync` mocked: npm's output trimmed, a failing or silent npm refused, and a shell only on Windows (npm is a .cmd shim there).
+ * Tests for the `npm root -g` lookup with `spawnSync` mocked: npm's output trimmed; a failing, missing (`status: null`) or silent npm gives no root; on Windows one command string through a shell (npm is a .cmd shim; no DEP0190), elsewhere no shell; always hidden and time-limited.
+ *
+ * @module serviceStart.npm.test
  */
 
 import { spawnSync } from 'node:child_process';
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { serviceStartCommand } from './serviceStart.js';
+import { NPM_ROOT_TIMEOUT_MS, npmRootGlobal } from './serviceStart.js';
 
 vi.mock('node:child_process', () => ({ spawnSync: vi.fn() }));
 
 const spawn = vi.mocked(spawnSync);
 
 /** Let npm answer `stdout` with `status`. */
-const npmAnswers = (status: number, stdout: string) =>
+const npmAnswers = (status: number | null, stdout: string) =>
   spawn.mockReturnValue({ status, stdout } as ReturnType<typeof spawnSync>);
 
-describe('npm root -g lookup', () => {
+/** Run `fn` with `process.platform` set to `platform`. */
+function onPlatform<T>(platform: NodeJS.Platform, fn: () => T): T {
+  const original = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', { value: platform });
+  try {
+    return fn();
+  } finally {
+    if (original) Object.defineProperty(process, 'platform', original);
+  }
+}
+
+describe('npmRootGlobal', () => {
   afterEach(() => {
-    vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
+    spawn.mockReset();
   });
 
-  it('trims npm output and uses it as the global root', () => {
-    vi.stubEnv('JEEVES_GLOBAL_ROOT', '');
+  it('returns npm output, trimmed', () => {
     npmAnswers(0, '/npm/global/root\n');
 
-    expect(() => serviceStartCommand('/c.json')).toThrow(
-      /no \/npm\/global\/root\//,
-    );
+    expect(npmRootGlobal()).toBe('/npm/global/root');
   });
 
   it.each([
     { status: 1, stdout: '/ignored\n' },
+    { status: null, stdout: '' },
     { status: 0, stdout: '  \n' },
-  ])('refuses when npm exits $status with $stdout', ({ status, stdout }) => {
-    vi.stubEnv('JEEVES_GLOBAL_ROOT', '');
-    npmAnswers(status, stdout);
+  ])(
+    'gives no root when npm exits $status with "$stdout"',
+    ({ status, stdout }) => {
+      npmAnswers(status, stdout);
 
-    expect(() => serviceStartCommand('/c.json')).toThrow(
-      /Cannot find the global npm root/,
-    );
+      expect(npmRootGlobal()).toBeUndefined();
+    },
+  );
+
+  it('runs one command string through a shell on win32', () => {
+    npmAnswers(0, 'C:\\npm\\node_modules\n');
+
+    onPlatform('win32', npmRootGlobal);
+
+    expect(spawn).toHaveBeenCalledExactlyOnceWith('npm root -g', {
+      encoding: 'utf8',
+      timeout: NPM_ROOT_TIMEOUT_MS,
+      windowsHide: true,
+      shell: true,
+    });
   });
 
-  it.each([
-    { platform: 'win32', shell: true },
-    { platform: 'linux', shell: false },
-  ])('runs npm with shell $shell on $platform', ({ platform, shell }) => {
-    vi.stubEnv('JEEVES_GLOBAL_ROOT', '');
-    const original = Object.getOwnPropertyDescriptor(process, 'platform');
-    Object.defineProperty(process, 'platform', { value: platform });
-    npmAnswers(1, '');
-    try {
-      expect(() => serviceStartCommand('/c.json')).toThrow();
-      expect(spawn).toHaveBeenLastCalledWith(
-        'npm',
-        ['root', '-g'],
-        expect.objectContaining({ shell }),
-      );
-    } finally {
-      if (original) Object.defineProperty(process, 'platform', original);
-    }
+  it('runs npm with args and no shell elsewhere', () => {
+    npmAnswers(0, '/npm\n');
+
+    onPlatform('linux', npmRootGlobal);
+
+    expect(spawn).toHaveBeenCalledExactlyOnceWith('npm', ['root', '-g'], {
+      encoding: 'utf8',
+      timeout: NPM_ROOT_TIMEOUT_MS,
+      windowsHide: true,
+    });
   });
 });
