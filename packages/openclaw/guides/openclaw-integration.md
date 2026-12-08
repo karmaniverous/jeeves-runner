@@ -93,6 +93,10 @@ System service management (install, uninstall, start, stop, restart, status).
 | --------- | -------- | -------- | ------------------------- |
 | `action`  | `string` | Yes      | Service action to perform |
 
+`install` registers the same command the service's own `jeeves-runner service install` does, with absolute paths so NSSM, systemd and launchd can run it: `<node> <global root>/@karmaniverous/jeeves-runner/dist/cli/jeeves-runner/index.js start --config {configRoot}/jeeves-runner/config.json`, where `<node>` is the Node running the gateway. The global root is found as jeeves finds it: `JEEVES_GLOBAL_ROOT` alone when set (a relative value is made absolute), otherwise the gateway Node's own global `node_modules`, then `npm root -g`. If none holds `@karmaniverous/jeeves-runner`, `install` fails naming the paths it tried and registers nothing: run `npm install -g @karmaniverous/jeeves-runner` (or set `JEEVES_GLOBAL_ROOT`), then retry.
+
+**Paths with spaces.** jeeves' service managers pass paths to NSSM and systemd unquoted (launchd gets an argument list and is not affected). A Node, global root or config path with spaces (such as `C:\Program Files\nodejs`) gives a service that won't start; move Node, point `JEEVES_GLOBAL_ROOT` or the config somewhere without spaces. This applies to every component's `install`, the service CLI's included, until jeeves quotes these paths.
+
 ### Monitoring Tools
 
 #### `runner_list_jobs`
