@@ -56,6 +56,8 @@ export interface RouteTestHarness {
 export interface RouteTestHarnessOptions {
   /** Explicit config file path passed through to the config apply route. */
   configPath?: string;
+  /** Raw config the routes serve (parsed with defaults); default `{}`. */
+  config?: Record<string, unknown>;
 }
 
 /** Create a route test harness with DB, scheduler, and Fastify wired up. */
@@ -65,7 +67,7 @@ export async function createRouteTestHarness(
   const testDb = createTestDb();
   const scheduler = createMockScheduler();
   const app = Fastify({ logger: false });
-  const defaultConfig = runnerConfigSchema.parse({});
+  const defaultConfig = runnerConfigSchema.parse(options.config ?? {});
 
   const descriptor = createRunnerDescriptor();
 

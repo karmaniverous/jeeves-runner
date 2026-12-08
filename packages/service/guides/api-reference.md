@@ -68,6 +68,8 @@ Query the resolved service configuration. Supports optional JSONPath filtering.
 
 **Example:** `GET /config?path=$.port`
 
+**Secrets are redacted.** `gatewayApiKey` comes back as `"[REDACTED]"`, in the whole document and through any JSONPath (`$.gatewayApiKey`, `$..gatewayApiKey`): the config is redacted before `path` is applied. The secret paths are `RUNNER_SECRET_PATHS` in `@karmaniverous/jeeves-runner-core`.
+
 ### `POST /config/apply`
 
 Apply a configuration patch to the running service.
@@ -85,6 +87,8 @@ Apply a configuration patch to the running service.
 | --- | --- | --- | --- |
 | `patch` | `object` | Yes | Configuration fields to update |
 | `replace` | `boolean` | No | Replace entire config instead of merging (default: false) |
+
+The config in the response is redacted as in `GET /config`. A patch that carries `"[REDACTED]"` at a secret path (a `GET /config`, edit, `replace: true` round trip) is refused with `400 JEEVES_CONFIG_REDACTED_WRITE` and nothing is written: omit the secret from the patch, or send its real value.
 
 ---
 
@@ -199,7 +203,7 @@ Get run history for a job.
 
 ### `POST /jobs/:id/run`
 
-Manually trigger a job run. Blocks until the job completes (the SDK's `triggerJob`, the plugin's `runner_trigger` and the CLI `trigger` wait up to 30 minutes, every other SDK call and tool 120 s; a client that gives up never stops the job).
+Manually trigger a job run. Blocks until the job completes (the SDK's `triggerJob`, the plugin's `runner_trigger_job` and the CLI `trigger` wait up to 30 minutes, every other SDK call and tool 120 s; a client that gives up never stops the job).
 
 **Response (200):**
 
@@ -464,6 +468,7 @@ Other codes you can see:
 | `FST_ERR_CTP_*`, `FST_ERR_MAX_PARAM_LENGTH` | 4xx | Fastify refuses the request itself (malformed JSON, unsupported content type, a path parameter over 100 characters) |
 | `JEEVES_CONFIG_QUERY_INVALID` | 400 | `GET /config?path=` with an invalid JSONPath |
 | `JEEVES_CONFIG_INVALID` | 400 | `POST /config/apply` with a patch that leaves the config invalid |
+| `JEEVES_CONFIG_REDACTED_WRITE` | 400 | `POST /config/apply` with the redaction marker at a secret path |
 | `JEEVES_CONFIG_READ_FAILED`, `JEEVES_CONFIG_WRITE_FAILED` | 500 | `POST /config/apply` could not read or write the config file |
 | `JEEVES_RESPONSE_VALIDATION` | 500 | The runner's own response failed its schema (a runner bug) |
 | none | 404 | An unknown route (`Route GET:/x not found`) |

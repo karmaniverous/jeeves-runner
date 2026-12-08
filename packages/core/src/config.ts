@@ -121,5 +121,13 @@ export const runnerConfigSchema = z.preprocess(
   }),
 );
 
+/**
+ * Dot paths of the config's secret values (#140). The config API redacts
+ * them in what it returns (`GET /config`, whole or by JSONPath, and
+ * `POST /config/apply`) and refuses an apply that writes the redaction
+ * marker back at one. Declare every new secret field here.
+ */
+export const RUNNER_SECRET_PATHS: readonly string[] = ['gatewayApiKey'];
+
 /** Inferred runner configuration type. */
 export type RunnerConfig = z.infer<typeof runnerConfigSchema>;

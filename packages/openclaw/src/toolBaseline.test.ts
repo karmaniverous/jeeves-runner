@@ -1,5 +1,9 @@
 /**
- * Plugin baseline (DD#91, spec 4B.5 B7): the 16 runner tools keep the 0.12.0-0 names, descriptions, parameter names and required parameters, and every call sends the same requests and returns the same result text, errors included (`test/tools-0.12.0-0.json`, recorded against the 0.12.0-0 tools).
+ * Plugin baseline (DD#91, spec 4B.5 B7): the 16 runner tools keep the 0.12.0-0 descriptions, parameter names and required parameters, and every call sends the same requests and returns the same result text, errors included (`test/tools-0.12.0-0.json`, recorded against the 0.12.0-0 tools). Five tools are renamed to the catalog convention (#134, {@link RENAMED}); the other eleven keep their names.
+ *
+ * Since #134 the tools are built by jeeves `createPluginToolset` (0.15.0),
+ * not by the plugin over the runner SDK; the deltas below are unchanged by
+ * that move.
  *
  * Parameter schemas now come from the catalog (`catalogToolDefinition`), so
  * they are stricter than the hand-written 0.12.0-0 ones (types, enums,
@@ -7,10 +11,12 @@
  * the entry's `limit`, `order` and `path`: the approved deltas in
  * {@link ADDED_PARAMETERS} and the PR.
  *
- * One request delta: `runner_trigger`, `runner_enable` and `runner_disable`
- * sent an empty JSON body `{}`; the SDK sends none, as their catalog entries
- * declare no body. The routes ignore any body (the service's wire scenarios
- * `triggerJob no body` and `enableJob no body` get the same replies).
+ * One request delta: `runner_trigger_job`, `runner_enable_job` and
+ * `runner_disable_job` (0.12.0-0 `runner_trigger`, `runner_enable`,
+ * `runner_disable`) sent an empty JSON body `{}`; jeeves' catalog tools send
+ * none, as their catalog entries declare no body. The routes ignore any
+ * body (the service's wire scenarios `triggerJob no body` and
+ * `enableJob no body` get the same replies).
  *
  * Error-text deltas (DD#96, #136): the runner's error bodies are now
  * Fastify's standard body with a `RUNNER_*` code, so the scenarios in
@@ -32,22 +38,43 @@ import {
   type ToolRecord,
 } from './test/toolScenarios.js';
 
-const baseline = JSON.parse(
+/** 0.12.0-0 name → name since #134 (`runner_<snake_case entry>`). */
+const RENAMED: Readonly<Record<string, string>> = {
+  runner_jobs: 'runner_list_jobs',
+  runner_trigger: 'runner_trigger_job',
+  runner_runs: 'runner_job_runs',
+  runner_enable: 'runner_enable_job',
+  runner_disable: 'runner_disable_job',
+};
+
+/** A 0.12.0-0 tool name as it is now. */
+const nameNow = (name: string): string => RENAMED[name] ?? name;
+
+const recorded = JSON.parse(
   readFileSync(new URL('./test/tools-0.12.0-0.json', import.meta.url), 'utf8'),
 ) as {
   definitions: ToolDefinition[];
   records: Record<string, ToolRecord>;
 };
 
-/** Tools whose 0.12.0-0 requests carried an empty body the SDK omits. */
+/** The 0.12.0-0 baseline with its tool names as they are now. */
+const baseline = {
+  ...recorded,
+  definitions: recorded.definitions.map((d) => ({
+    ...d,
+    name: nameNow(d.name),
+  })),
+};
+
+/** Tools whose 0.12.0-0 requests carried an empty body the catalog tools omit. */
 const EMPTY_BODY_TOOLS = new Set([
-  'runner_trigger',
-  'runner_enable',
-  'runner_disable',
+  'runner_trigger_job',
+  'runner_enable_job',
+  'runner_disable_job',
 ]);
 
 /**
- * The 0.12.0-0 record, less the empty body the SDK no longer sends.
+ * The 0.12.0-0 record, less the empty body the catalog tools no longer send.
  *
  * @param tool - Tool name.
  * @param record - Recorded call.
@@ -121,14 +148,25 @@ interface ParameterSchema {
 describe('runner tools keep the 0.12.0-0 surface', () => {
   const current = toolDefinitions();
 
-  it('registers the same 16 tools, in order, with the same descriptions', () => {
+  it('renames exactly the five tools whose names broke the convention (#134)', () => {
     expect(
-      current.map(({ name, description }) => ({ name, description })),
+      recorded.definitions.map((d) => d.name).filter((n) => nameNow(n) !== n),
+    ).toEqual(Object.keys(RENAMED));
+    const names = current.map((d) => d.name);
+    for (const old of Object.keys(RENAMED)) expect(names).not.toContain(old);
+  });
+
+  it('registers the same 16 tools (renamed) with the same descriptions (order: runnerToolset.test)', () => {
+    const byName = (a: { name: string }, b: { name: string }) =>
+      a.name.localeCompare(b.name);
+    expect(
+      current
+        .map(({ name, description }) => ({ name, description }))
+        .sort(byName),
     ).toEqual(
-      baseline.definitions.map(({ name, description }) => ({
-        name,
-        description,
-      })),
+      baseline.definitions
+        .map(({ name, description }) => ({ name, description }))
+        .sort(byName),
     );
   });
 

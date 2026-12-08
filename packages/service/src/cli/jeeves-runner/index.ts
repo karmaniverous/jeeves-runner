@@ -1,8 +1,11 @@
 /**
  * CLI entry point for jeeves-runner.
  *
- * Uses `createServiceCli(descriptor)` from core for standard commands
- * (start, status, config, init, service). Adds custom commands for
+ * Uses `createServiceCli(descriptor, { catalog })` from core for standard
+ * commands (start, status, config, init, service); with `RUNNER_CATALOG`
+ * the `status`, `config` and `config apply` commands print the entry's
+ * schema-parsed response and report an error response by its status, code
+ * and message. Adds custom commands for
  * job management (add-job, list-jobs, trigger, sync-jobs).
  *
  * All four take `-w/--workspace` and `--config-root` without commander
@@ -16,6 +19,7 @@
 import { resolve } from 'node:path';
 
 import { createServiceCli, getServiceUrl } from '@karmaniverous/jeeves';
+import { RUNNER_CATALOG } from '@karmaniverous/jeeves-runner-core';
 
 import { createRunnerDescriptor } from '../../descriptor.js';
 import { validateSchedule } from '../../scheduler/schedule-utils.js';
@@ -195,4 +199,4 @@ const descriptor = createRunnerDescriptor({
   },
 });
 
-createServiceCli(descriptor).parse();
+createServiceCli(descriptor, { catalog: RUNNER_CATALOG }).parse();

@@ -64,7 +64,7 @@ describe('plugin register', () => {
       register(api);
     }).not.toThrow();
 
-    // 4 standard factory tools + 16 custom runner tools = 20
+    // 4 standard tools + 16 runner-entry tools = 20
     expect(tools.size).toBe(20);
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toContain('configRoot not configured yet');
@@ -75,7 +75,7 @@ describe('plugin register', () => {
     ['runner_status', {}, { ok: true }],
     ['runner_config', {}, { ok: true }],
     ['runner_config_apply', { config: { a: 1 } }, { ok: true }],
-    ['runner_jobs', {}, { jobs: [] }],
+    ['runner_list_jobs', {}, { jobs: [] }],
   ])('runs HTTP-only %s without configRoot', async (name, params, reply) => {
     const fetchMock = vi.fn(() =>
       Promise.resolve(Response.json(reply, { status: 200 })),
@@ -112,7 +112,7 @@ describe('plugin register', () => {
       vi.stubEnv('JEEVES_RUNNER_URL', '');
     });
 
-    it.each(['runner_status', 'runner_jobs'])(
+    it.each(['runner_status', 'runner_list_jobs'])(
       '%s calls the configured apiUrl, resolved per call',
       async (name) => {
         const fetchMock = stubFetch();
@@ -189,7 +189,16 @@ describe('openclaw.plugin.json', () => {
     readFileSync(new URL('../openclaw.plugin.json', import.meta.url), 'utf-8'),
   ) as {
     configSchema: { properties: Record<string, Record<string, unknown>> };
+    contracts: { tools: string[] };
   };
+
+  it('declares exactly the tools register() registers (#134 names)', () => {
+    const { api, tools } = harness();
+    register(api);
+    expect([...manifest.contracts.tools].sort()).toEqual(
+      [...tools.keys()].sort(),
+    );
+  });
 
   it('declares configRoot and apiUrl', () => {
     expect(Object.keys(manifest.configSchema.properties).sort()).toEqual([

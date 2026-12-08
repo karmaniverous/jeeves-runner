@@ -1,6 +1,6 @@
 /**
  * @module packaging.test
- * What the SDK ships and pulls in (DD#90, DD#95): runtime dependencies are exactly jeeves (pinned) and runner-core, sources import only jeeves' catalog sub-path, never Fastify or zod-openapi, and the release config matches the other packages.
+ * What the SDK ships and pulls in (DD#90, DD#95): runtime dependencies are exactly jeeves (a caret range on a minor, #145) and runner-core, sources import only jeeves' catalog sub-path, never Fastify or zod-openapi, and the release config matches the other packages.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -33,12 +33,16 @@ const imports = sources.flatMap((f) =>
 );
 
 describe('packaging', () => {
-  it('depends on jeeves (exactly as core does) and runner-core only', () => {
+  it('depends on jeeves (a caret range on a minor, as core does) and runner-core only', () => {
     expect(Object.keys(pkg.dependencies).sort()).toEqual([
       '@karmaniverous/jeeves',
       '@karmaniverous/jeeves-runner-core',
     ]);
-    expect(pkg.dependencies['@karmaniverous/jeeves']).toBe('0.11.0');
+    // Pinned to a minor while jeeves is 0.x (#145): `^0.N.0` admits 0.N
+    // patches only.
+    expect(pkg.dependencies['@karmaniverous/jeeves']).toMatch(
+      /^\^0\.\d+\.\d+$/,
+    );
     expect(pkg.dependencies['@karmaniverous/jeeves']).toBe(
       core.dependencies['@karmaniverous/jeeves'],
     );

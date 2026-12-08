@@ -6,9 +6,17 @@
 import type { PluginApi, ToolResult } from '@karmaniverous/jeeves';
 import { vi } from 'vitest';
 
-import { registerRunnerCustomTools } from '../runnerTools.js';
+import { createRunnerToolset } from '../runnerToolset.js';
 
 export { TOOL_SCENARIOS } from './toolScenarioData.js';
+
+/** The toolset's standard tools, outside the baseline. */
+const STANDARD_TOOLS = new Set([
+  'runner_status',
+  'runner_config',
+  'runner_config_apply',
+  'runner_service',
+]);
 
 /** Base URL the tools are registered with. */
 export const BASE_URL = 'http://localhost:1937';
@@ -60,7 +68,9 @@ export function createToolApi() {
       tools.set(tool.name, tool);
     },
   };
-  registerRunnerCustomTools(api, BASE_URL);
+  // The 16 tools built from the runner's own entries (not the standard 4).
+  for (const tool of createRunnerToolset(BASE_URL))
+    if (!STANDARD_TOOLS.has(tool.name)) api.registerTool(tool);
   return tools;
 }
 

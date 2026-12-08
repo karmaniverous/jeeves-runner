@@ -144,8 +144,8 @@ The runner exposes a REST API. Default bind address: `0.0.0.0` (all interfaces),
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/status` | Service status (`{ name, version, uptime, status, health }`) |
-| `GET` | `/config` | Query resolved config (optional `?path=` JSONPath) |
-| `POST` | `/config/apply` | Apply a config patch (`{ patch, replace? }`) |
+| `GET` | `/config` | Query resolved config (optional `?path=` JSONPath); secrets (`gatewayApiKey`) come back as `[REDACTED]` |
+| `POST` | `/config/apply` | Apply a config patch (`{ patch, replace? }`); a patch that writes `[REDACTED]` back at a secret is refused (400 `JEEVES_CONFIG_REDACTED_WRITE`) |
 | `GET` | `/jobs` | List all jobs with last run status |
 | `GET` | `/jobs/:id` | Single job detail |
 | `GET` | `/jobs/:id/runs` | Run history (paginated via `?limit=N`) |
@@ -400,7 +400,7 @@ Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is 
 | `shutdownGraceMs` | number | `30000` | Grace period for running jobs on shutdown |
 | `runners` | Record | `{}` | Custom command runners keyed by file extension |
 | `gatewayUrl` | string | `http://127.0.0.1:18789` | OpenClaw Gateway URL (for session jobs) |
-| `gatewayApiKey` | string | — | Gateway API key (falls back to `OPENCLAW_GATEWAY_TOKEN` env var) |
+| `gatewayApiKey` | string | — | Gateway API key (falls back to `OPENCLAW_GATEWAY_TOKEN` env var). Secret: the config API and `runner_config` return it redacted |
 | `scriptsDir` | string | — | jeeves-scripts repo dir; `sync-jobs` reads `node <scriptsDir>/bin/jeeves-scripts.js list --json` |
 | `jobsDir` | string | — | **Deprecated** (use `scriptsDir`). Directory of legacy job definition JSON files for `sync-jobs` |
 | `notifications.slackTokenPath` | string | — | Path to Slack bot token file |
@@ -412,6 +412,8 @@ Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is 
 ## OpenClaw Plugin
 
 The `@karmaniverous/jeeves-runner-openclaw` package provides an OpenClaw plugin that exposes runner management tools to your agent. It is a standard OpenClaw plugin installed by `jeeves install` (or `openclaw plugins install`); it writes no workspace files, and its `configRoot` (plugin config or `JEEVES_CONFIG_ROOT`) is resolved lazily, so it installs cleanly before its config exists. See the [OpenClaw Integration Guide](packages/openclaw/guides/openclaw-integration.md) for setup and usage.
+
+Every tool is built by jeeves `createPluginToolset` from the runner's endpoint catalog and is named `runner_<catalog entry in snake_case>` (`runner_list_jobs`, `runner_trigger_job`, ...). Five tools were renamed to that convention ([#134](https://github.com/karmaniverous/jeeves-runner/issues/134)), with no aliases for the old names: `runner_jobs` → `runner_list_jobs`, `runner_trigger` → `runner_trigger_job`, `runner_runs` → `runner_job_runs`, `runner_enable` → `runner_enable_job`, `runner_disable` → `runner_disable_job`. Update prompts, skills and job scripts that name the old ones.
 
 ## The Jeeves Platform
 
@@ -441,7 +443,7 @@ jeeves-runner is one component of a four-part platform:
 - ✅ Zod-validated configuration
 - ✅ Seed script for 27 existing n8n workflows
 - ✅ NSSM service deployment
-- ✅ OpenClaw plugin (`@karmaniverous/jeeves-runner-openclaw`) with 20 tools (4 standard + 16 custom)
+- ✅ OpenClaw plugin (`@karmaniverous/jeeves-runner-openclaw`) with 20 tools (4 standard + 16 runner tools), all built from the catalog by jeeves `createPluginToolset`
 - ✅ Job management API (create, update, delete, script update, enable/disable)
 - ✅ Queue and state inspection API (list queues, peek, query state/collections)
 - ✅ Dual-format scheduling (cron + RRStack)
@@ -482,7 +484,7 @@ npm run typecheck   # TypeScript (noEmit)
 
 ## Releasing
 
-Each package is released on its own with `npm run release` from its directory, in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service and plugin also depend on `@karmaniverous/jeeves-runner-sdk` by range. Their `release-it` `before:init` hooks run `scripts/check-core-range.mjs` once per range (`--core ../sdk/package.json` for the SDK range), which stops the release before any bump if a range does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
+Each package is released on its own with `npm run release` from its directory, in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Their `release-it` `before:init` hooks run `scripts/check-core-range.mjs` once per range (`--core ../sdk/package.json` for the SDK range), which stops the release before any bump if a range does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
 
 ## License
 

@@ -332,6 +332,89 @@ describe('trigger command', () => {
   }, 15000);
 });
 
+describe('standard commands use RUNNER_CATALOG', () => {
+  vi.setConfig({ testTimeout: 15000 });
+
+  /** Run a standard command against a mock runner on a free port. */
+  async function runAgainst(
+    command: string,
+    status: number,
+    body: unknown,
+  ): Promise<{ failed: boolean; stdout: string; stderr: string }> {
+    const server: Server = createServer((_req, res) => {
+      res.writeHead(status, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify(body));
+    });
+    await new Promise<void>((resolve) => {
+      server.listen(0, '127.0.0.1', resolve);
+    });
+    const port = String((server.address() as AddressInfo).port);
+    try {
+      const res = await new Promise<{
+        failed: boolean;
+        stdout: string;
+        stderr: string;
+      }>((resolve) => {
+        exec(
+          `${CLI} ${command} --port ${port}`,
+          { encoding: 'utf-8', timeout: 10000, env: cliEnv() },
+          (error, stdout, stderr) => {
+            resolve({ failed: error !== null, stdout, stderr });
+          },
+        );
+      });
+      return res;
+    } finally {
+      await new Promise<void>((resolve) => {
+        server.close(() => {
+          resolve();
+        });
+      });
+    }
+  }
+
+  it('status prints the schema-parsed response (top-level extras dropped)', async () => {
+    const health = {
+      totalJobs: 1,
+      running: 0,
+      failedRegistrations: 0,
+      okLastHour: 1,
+      errorsLastHour: 0,
+    };
+    const res = await runAgainst('status', 200, {
+      name: 'runner',
+      version: '9.9.9',
+      uptime: 5,
+      status: 'healthy',
+      health,
+      extra: 'not in the catalog schema',
+    });
+
+    expect(res.failed).toBe(false);
+    expect(JSON.parse(res.stdout)).toEqual({
+      name: 'runner',
+      version: '9.9.9',
+      uptime: 5,
+      status: 'healthy',
+      health,
+    });
+  });
+
+  it('config reports an error response by its status, code and message', async () => {
+    const res = await runAgainst('config', 400, {
+      statusCode: 400,
+      code: 'JEEVES_CONFIG_QUERY_INVALID',
+      error: 'Bad Request',
+      message: 'Invalid JSONPath',
+    });
+
+    expect(res.failed).toBe(true);
+    expect(res.stderr).toContain(
+      'HTTP 400 JEEVES_CONFIG_QUERY_INVALID: Invalid JSONPath',
+    );
+  });
+});
+
 describe('removed commands', () => {
   it('init-scripts is no longer a command', () => {
     const help = execSync(`${CLI} --help`, { encoding: 'utf-8' });

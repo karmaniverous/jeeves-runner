@@ -42,8 +42,8 @@ To remove: `openclaw plugins uninstall jeeves-runner-openclaw`.
 If the runner service is already running and healthy:
 
 1. Call `runner_status` to verify the service is up and check job counts
-2. Call `runner_jobs` to see all registered jobs and their last run status
-3. Use `runner_trigger` to manually fire a job, `runner_runs` for history
+2. Call `runner_list_jobs` to see all registered jobs and their last run status
+3. Use `runner_trigger_job` to manually fire a job, `runner_job_runs` for history
 
 ## Bootstrap (First-Time Setup)
 
@@ -276,7 +276,7 @@ After adding the job, trigger it manually to verify:
 jeeves-runner trigger -i my-first-job -c /path/to/config.json
 ```
 
-Or use `runner_trigger` with `jobId: "my-first-job"`.
+Or use `runner_trigger_job` with `jobId: "my-first-job"`.
 
 ### Step 8: Integrate with jeeves-watcher (Optional)
 
@@ -336,15 +336,15 @@ Every route is declared in the runner's endpoint catalog (`RUNNER_CATALOG` in `@
 | `RUNNER_JOB_NOT_FOUND` | 404 | no job with that id |
 | `RUNNER_JOB_EXISTS` | 409 | `runner_create_job` with an id that already exists: update it instead |
 | `RUNNER_MAX_CONCURRENCY` | 409 | trigger refused at `maxConcurrency` (not recorded as a run); retry later |
-| `RUNNER_TRIGGER_FAILED` | 500 | trigger failed otherwise; the message is fixed, so read `runner_runs` for the run's own error (a started run is recorded as `error` and alerted to its failure channel), or the runner log |
+| `RUNNER_TRIGGER_FAILED` | 500 | trigger failed otherwise; the message is fixed, so read `runner_job_runs` for the run's own error (a started run is recorded as `error` and alerted to its failure channel), or the runner log |
 
 A `500` with **no** `code` is an unexpected failure (cause in the runner log). jeeves' `JEEVES_CONFIG_*` codes come from `runner_config` / `runner_config_apply`.
 
-TypeScript code should call the API through `@karmaniverous/jeeves-runner-sdk` (`createRunnerClient({ baseUrl })`): typed methods named after the catalog entries, input validated before sending, every failure a `RunnerError` carrying the body's `code` and `message` and the HTTP status. The plugin's tools and the CLI's `trigger` use it.
+TypeScript code should call the API through `@karmaniverous/jeeves-runner-sdk` (`createRunnerClient({ baseUrl })`): typed methods named after the catalog entries, input validated before sending, every failure a `RunnerError` carrying the body's `code` and `message` and the HTTP status. The CLI's `trigger` uses it; the plugin's tools are built by jeeves `createPluginToolset` from the same catalog.
 
 ## Tools
 
-The plugin registers 20 tools: 4 standard platform tools plus 16 custom runner tools across three tiers.
+The plugin registers 20 tools, all built from the runner's endpoint catalog: 4 standard platform tools plus 16 runner tools across three tiers.
 
 ### Standard Platform Tools
 
@@ -354,29 +354,29 @@ Service status check. Returns `{ name, version, uptime, status, health }` where 
 
 #### `runner_config`
 
-Query resolved service configuration. Supports optional JSONPath filtering.
+Query resolved service configuration. Supports optional JSONPath filtering. Secrets (`gatewayApiKey`) come back as `[REDACTED]`, whole or through any JSONPath.
 
 #### `runner_config_apply`
 
-Apply a configuration patch to the running service. Supports merge or full replace.
+Apply a configuration patch (`config`) to the running service. Supports merge or full replace (`replace: true`). Never send `[REDACTED]` back at a secret: the apply is refused (`JEEVES_CONFIG_REDACTED_WRITE`) and nothing is written. With a merge patch, leave the secret out (the stored value stays). With `replace: true` the patch becomes the whole file, so a secret left out is deleted without an error (`gatewayApiKey` is optional): send its real value, or use a merge patch instead.
 
 #### `runner_service`
 
 System service management (install, uninstall, start, stop, restart, status).
 
-### Custom Monitoring Tools
+### Monitoring Tools
 
-#### `runner_jobs`
+#### `runner_list_jobs`
 
 List all jobs with enabled state, schedule, last run status, and last run time.
 
-#### `runner_trigger`
+#### `runner_trigger_job`
 
 Manually trigger a job by ID. Blocks until the job completes and returns the run result (status, duration, exit code). The tool waits up to 30 minutes; a longer job keeps running to its own timeout. Failures come back as `Error: HTTP 404: ...` (unknown job), `Error: HTTP 409: ...` (runner at `maxConcurrency`; try later) or `Error: HTTP 500: ...`.
 
 - `jobId` (string, required)
 
-#### `runner_runs`
+#### `runner_job_runs`
 
 Get recent run history for a job.
 
@@ -389,13 +389,13 @@ Get full configuration for a single job.
 
 - `jobId` (string, required)
 
-#### `runner_enable`
+#### `runner_enable_job`
 
 Enable a disabled job. Takes effect immediately (PATCH method).
 
 - `jobId` (string, required)
 
-#### `runner_disable`
+#### `runner_disable_job`
 
 Disable a job. Takes effect immediately (PATCH method).
 
@@ -426,7 +426,7 @@ Create a new runner job. Requires `id`, `name`, `schedule`, and `script`.
 
 Update an existing job. Only supplied fields are changed (PATCH with partial body); omitted fields, including `enabled`, stay unchanged.
 
-**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in `jeeves-scripts.json` (`jobs.<id>.schedule`). Never hand-edit a launcher job's `script` or `args`.
+**Launcher jobs (registered from jeeves-scripts by `sync-jobs`): schedule changes made here don't last.** The next `sync-jobs` applies the manifest schedule and reports the revert. Change a launcher job's schedule in the instance config (`{configRoot}/jeeves-scripts/config.json`; `jeeves-scripts.json` is only a pointer to it) with the jeeves-scripts CLI: `jeeves-scripts config set jobs.<id>.schedule '<json>'` (a dry run), the same with `--live`, then `jeeves-runner sync-jobs -c <runner config> --scripts-dir <jeeves-scripts instance> --dry-run` to review and the same without `--dry-run` to apply. Leave out `--scripts-dir` only if the runner config sets `scriptsDir`; always name the runner config (see _Registering Jobs from jeeves-scripts_ below). Never hand-edit a launcher job's `script` or `args`.
 
 - `jobId` (string, required) — The job to update
 - All fields from `runner_create_job` except `id` are accepted as optional updates
@@ -549,7 +549,7 @@ Check the `script` column in the `jobs` table. If pointing to a stale path, upda
 
 ### All jobs failing after service restart
 
-Check that job script paths in the database are still valid. Use `runner_jobs` to list all jobs and `runner_job_detail` to inspect individual script paths. Update stale paths with `runner_update_script`.
+Check that job script paths in the database are still valid. Use `runner_list_jobs` to list all jobs and `runner_job_detail` to inspect individual script paths. Update stale paths with `runner_update_script`.
 
 ### Notifications not sending
 
@@ -565,7 +565,7 @@ Common causes:
 
 ### High error rate
 
-Use `runner_runs` on failing jobs to see error messages. Common patterns:
+Use `runner_job_runs` on failing jobs to see error messages. Common patterns:
 
 - Script path changed → use `runner_update_script` to fix
 - External API rate limited → add backoff/retry in the script

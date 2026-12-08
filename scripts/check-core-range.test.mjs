@@ -116,7 +116,7 @@ describe('release-it wiring', () => {
   const expected = {
     sdk: [CORE_GUARD],
     service: [CORE_GUARD, SDK_GUARD],
-    openclaw: [CORE_GUARD, SDK_GUARD],
+    openclaw: [CORE_GUARD],
   };
   for (const [dir, hooks] of Object.entries(expected)) {
     it(`runs the range guards first in ${dir}'s before:init hook`, () => {

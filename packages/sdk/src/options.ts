@@ -3,19 +3,17 @@
  * Client options for `createRunnerClient`, their validation, and the `fetch` adapter that keeps each non-2xx response body as received (for `RunnerError.responseText`). Pure apart from wrapping `fetch`.
  */
 
+import { TRIGGER_TIMEOUT_MS } from '@karmaniverous/jeeves-runner-core';
+
 import { RunnerError } from './RunnerError.js';
+
+/** Default timeout of `triggerJob` (from runner-core): 30 minutes (DD#79). */
+export { TRIGGER_TIMEOUT_MS };
 
 /**
  * Default per-call timeout: 120 s, jeeves' `DEFAULT_FETCH_TIMEOUT_MS`.
  */
 export const DEFAULT_TIMEOUT_MS = 120_000;
-
-/**
- * Default timeout of `triggerJob`: 30 minutes (DD#79). The route answers when
- * the job finishes. A client timeout never stops the job: it runs on to its
- * own `timeout_ms`.
- */
-export const TRIGGER_TIMEOUT_MS = 30 * 60_000;
 
 /** A `fetch`-compatible function (the global `fetch` by default). */
 export type FetchLike = (input: string, init: RequestInit) => Promise<Response>;

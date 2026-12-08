@@ -13,9 +13,8 @@
  *   `getComponentConfigDir`); the other actions query or drive the OS
  *   service manager by service name.
  *
- * The 16 custom runner tools are registered via `registerRunnerTool` (one
- * `@karmaniverous/jeeves-runner-sdk` call each) and are
- * HTTP only, so they are never gated.
+ * The 16 tools built from the runner's own catalog entries (#134) are HTTP
+ * only, so they are never gated.
  *
  * @module toolGating
  */

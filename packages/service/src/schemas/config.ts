@@ -6,6 +6,7 @@
  */
 
 export {
+  RUNNER_SECRET_PATHS,
   type RunnerConfig,
   runnerConfigSchema,
 } from '@karmaniverous/jeeves-runner-core';

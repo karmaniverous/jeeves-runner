@@ -39,7 +39,7 @@ import {
 import type { FastifyInstance } from 'fastify';
 
 import type { Scheduler } from '../scheduler/scheduler.js';
-import type { RunnerConfig } from '../schemas/config.js';
+import { RUNNER_SECRET_PATHS, type RunnerConfig } from '../schemas/config.js';
 import type { RunnerHandlers } from './handler-utils.js';
 import { createInspectHandlers } from './inspect-handlers.js';
 import { createJobHandlers } from './job-handlers.js';
@@ -95,6 +95,8 @@ function readHealth(db: DatabaseSync, scheduler: Scheduler): RunnerHealth {
  */
 export function createRunnerHandlers(deps: RouteDeps): RunnerHandlers {
   const { db, scheduler, getConfig, descriptor, configPath } = deps;
+  // Secrets never leave through the config API (#140).
+  const redact = { paths: [...RUNNER_SECRET_PATHS] };
   return {
     ...standardHandlers({
       status: createStatusHandler({
@@ -102,8 +104,10 @@ export function createRunnerHandlers(deps: RouteDeps): RunnerHandlers {
         version: descriptor.version,
         getHealth: () => Promise.resolve(readHealth(db, scheduler)),
       }),
-      config: createConfigQueryHandler(getConfig),
-      configApply: createConfigApplyHandler(descriptor, configPath),
+      config: createConfigQueryHandler(getConfig, { redact }),
+      configApply: createConfigApplyHandler(descriptor, configPath, {
+        redact,
+      }),
     }),
     ...createRunHandlers({ db, scheduler }),
     ...createJobHandlers({ db, scheduler }),

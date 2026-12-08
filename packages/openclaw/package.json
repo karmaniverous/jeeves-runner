@@ -46,24 +46,22 @@
     ]
   },
   "dependencies": {
-    "@karmaniverous/jeeves": "0.11.0",
-    "@karmaniverous/jeeves-runner-core": "^0.6.0",
-    "@karmaniverous/jeeves-runner-sdk": "^0.1.0",
-    "zod": "^4.6.7"
+    "@karmaniverous/jeeves": "^0.15.0",
+    "@karmaniverous/jeeves-runner-core": "^0.6.0"
   },
   "devDependencies": {
     "@dotenvx/dotenvx": "^2.38.2",
-    "@rollup/plugin-commonjs": "^29.0.3",
-    "@rollup/plugin-json": "^6.1.0",
+    "@rollup/plugin-commonjs": "^29.1.0",
+    "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.0.3",
     "@rollup/plugin-typescript": "^12.3.1",
     "cross-env": "^10.1.0",
-    "knip": "^6.45.1",
-    "release-it": "^21.1.2",
-    "rollup": "^4.68.2",
+    "knip": "^6.53.0",
+    "release-it": "^21.2.0",
+    "rollup": "^4.70.0",
     "rollup-plugin-copy": "^3.5.0",
     "tslib": "^2.9.1",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "scripts": {
     "build": "rimraf dist && cross-env NO_COLOR=1 rollup --config rollup.config.ts --configPlugin @rollup/plugin-typescript",
@@ -89,8 +87,7 @@
     },
     "hooks": {
       "before:init": [
-        "node ../../scripts/check-core-range.mjs",
-        "node ../../scripts/check-core-range.mjs --core ../sdk/package.json"
+        "node ../../scripts/check-core-range.mjs"
       ],
       "after:init": [
         "npm run lint",
