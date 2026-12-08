@@ -14,8 +14,9 @@
  * One request delta: `runner_trigger_job`, `runner_enable_job` and
  * `runner_disable_job` (0.12.0-0 `runner_trigger`, `runner_enable`,
  * `runner_disable`) sent an empty JSON body `{}`; jeeves' catalog tools send
- * none, as their catalog entries declare no body. The routes ignore any body (the service's wire scenarios
- * `triggerJob no body` and `enableJob no body` get the same replies).
+ * none, as their catalog entries declare no body. The routes ignore any
+ * body (the service's wire scenarios `triggerJob no body` and
+ * `enableJob no body` get the same replies).
  *
  * Error-text deltas (DD#96, #136): the runner's error bodies are now
  * Fastify's standard body with a `RUNNER_*` code, so the scenarios in

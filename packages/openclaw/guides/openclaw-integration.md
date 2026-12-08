@@ -83,7 +83,7 @@ Apply a configuration patch to the running service.
 | `config`  | `object`  | Yes      | Configuration fields to update           |
 | `replace` | `boolean` | No       | Replace entire config instead of merging |
 
-A patch that carries `[REDACTED]` at a secret path (a `runner_config` → edit → apply round trip) is refused with `JEEVES_CONFIG_REDACTED_WRITE`, and nothing is written.
+A patch that carries `[REDACTED]` at a secret path (a `runner_config` → edit → apply round trip) is refused with `JEEVES_CONFIG_REDACTED_WRITE`, and nothing is written. With `replace: true` the patch becomes the whole file, so leaving a secret out deletes it without an error: send its real value, or use a merge patch (which keeps a secret it leaves out).
 
 #### `runner_service`
 
