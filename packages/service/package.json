@@ -9,7 +9,7 @@
   "dependencies": {
     "@karmaniverous/jeeves": "^0.17.0",
     "@karmaniverous/jeeves-runner-core": "^0.8.0",
-    "@karmaniverous/jeeves-runner-sdk": "^0.1.1",
+    "@karmaniverous/jeeves-runner-sdk": "^0.2.0",
     "@karmaniverous/rrstack": "^0.17.1",
     "croner": "^11.1.0",
     "fastify": "^5.12.9",
