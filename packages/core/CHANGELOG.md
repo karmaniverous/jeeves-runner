@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.8.0] - 2026-12-14
+
+### 💼 Other
+
+- Update core
 ## [0.7.0] - 2026-12-08
 
 ### 🚀 Features
@@ -87,6 +92,10 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner-core v0.7.0
 ## [0.6.0] - 2026-11-12
 
 ### ⚙️ Miscellaneous Tasks
