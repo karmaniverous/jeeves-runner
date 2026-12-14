@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.16.0] - 2026-12-14
+
+### 💼 Other
+
+- Updated core
+- Updated sdk
 ## [0.15.0] - 2026-12-08
 
 ### 🚀 Features
@@ -93,6 +99,10 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 ### 🧪 Testing
 
 - *(service)* Assertions in the redaction tests' bodies (vitest/expect-expect)
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner v0.15.0
 ## [0.14.0] - 2026-11-12
 
 ### 💼 Other
