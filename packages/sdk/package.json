@@ -5,7 +5,7 @@
   },
   "dependencies": {
     "@karmaniverous/jeeves": "^0.17.0",
-    "@karmaniverous/jeeves-runner-core": "^0.7.0"
+    "@karmaniverous/jeeves-runner-core": "^0.8.0"
   },
   "description": "Typed TypeScript client for the jeeves-runner HTTP API: jobs, runs, manual triggers, queues, state and config, from the runner's endpoint catalog.",
   "devDependencies": {
