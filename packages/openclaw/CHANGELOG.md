@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.14.0] - 2026-12-14
+
+### 💼 Other
+
+- Updated core
 ## [0.13.0] - 2026-12-08
 
 ### 🚀 Features
@@ -109,6 +114,10 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 - *(openclaw)* Drop the NSSM log-path claim (review 6234941669)
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner-openclaw v0.13.0
 ## [0.12.0] - 2026-11-12
 
 ### 🐛 Bug Fixes
