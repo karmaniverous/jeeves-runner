@@ -7,12 +7,12 @@
     "url": "https://github.com/karmaniverous/jeeves-runner/issues"
   },
   "dependencies": {
-    "@karmaniverous/jeeves": "^0.17.0",
+    "@karmaniverous/jeeves": "^0.17.2",
     "@karmaniverous/jeeves-runner-core": "^0.8.0",
     "@karmaniverous/jeeves-runner-sdk": "^0.2.0",
     "@karmaniverous/rrstack": "^0.17.1",
-    "croner": "^11.1.0",
-    "fastify": "^5.12.9",
+    "croner": "^11.2.0",
+    "fastify": "^5.12.10",
     "jsonpath-plus": "^11.3.0",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
@@ -21,7 +21,7 @@
   "devDependencies": {
     "@dotenvx/dotenvx": "^2.38.2",
     "@rollup/plugin-alias": "^6.1.0",
-    "@rollup/plugin-commonjs": "^29.1.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
     "@rollup/plugin-json": "^6.2.0",
     "@rollup/plugin-node-resolve": "^16.1.0",
     "@rollup/plugin-replace": "^6.1.0",
@@ -32,7 +32,7 @@
     "cross-env": "^10.1.0",
     "fs-extra": "^11.4.1",
     "happy-dom": "^21.0.4",
-    "release-it": "^21.2.0",
+    "release-it": "^21.3.0",
     "rollup": "^4.71.0",
     "rollup-plugin-copy": "^3.5.0",
     "rollup-plugin-dts": "^6.5.1",
