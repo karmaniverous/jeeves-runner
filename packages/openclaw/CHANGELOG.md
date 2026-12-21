@@ -2,11 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.15.0] - 2026-12-21
+
+### 💼 Other
+
+- Updated core
 ## [0.14.0] - 2026-12-14
 
 ### 💼 Other
 
 - Updated core
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner-openclaw v0.14.0
 ## [0.13.0] - 2026-12-08
 
 ### 🚀 Features
