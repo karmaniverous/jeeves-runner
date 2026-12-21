@@ -2,11 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.3.0] - 2026-12-21
+
+### 💼 Other
+
+- Updated core
 ## [0.2.0] - 2026-12-14
 
 ### 💼 Other
 
 - Updated core
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner-sdk v0.2.0
 ## [0.1.1] - 2026-12-08
 
 ### 🚀 Features
