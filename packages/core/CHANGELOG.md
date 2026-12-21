@@ -7,6 +7,10 @@ All notable changes to this project will be documented in this file.
 ### 💼 Other
 
 - Update core
+
+### ⚙️ Miscellaneous Tasks
+
+- Release @karmaniverous/jeeves-runner-core v0.8.0
 ## [0.7.0] - 2026-12-08
 
 ### 🚀 Features
