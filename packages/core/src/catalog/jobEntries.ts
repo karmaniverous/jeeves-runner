@@ -83,7 +83,7 @@ export const JOB_ENTRIES = [
     ...forJob,
     /** Sent only once the run has finished, so the request lasts as long as the job. */
     response: z.object({
-      /** How the run ended. A script that fails or times out is still a 200: read `status`. A run that could not be carried out, such as a session job with no Gateway, is a 500. */
+      /** How the run ended. A run that ends in `error` or `timeout` is still a 200, so read `status`. Only an error inside the runner, such as no Gateway being configured for a session job, is a 500. */
       result: executionResultSchema,
     }),
   },

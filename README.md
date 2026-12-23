@@ -262,11 +262,16 @@ Collection-oriented state store for tracking sets of items (e.g., seen thread ID
 
 Queue-level configuration including deduplication and retention policies.
 
-| Column         | Type    | Description                      |
-| -------------- | ------- | -------------------------------- |
-| `id`           | TEXT PK | Queue identifier                 |
-| `dedup_config` | TEXT    | JSON deduplication configuration |
-| `retention`    | TEXT    | JSON retention policy            |
+| Column | Type | Description |
+| --- | --- | --- |
+| `id` | TEXT PK | Queue identifier |
+| `name` | TEXT | Human-readable queue name |
+| `description` | TEXT | Queue description |
+| `dedup_expr` | TEXT | JSONPath expression for the dedup key |
+| `dedup_scope` | TEXT | `pending` (pending/processing only) or `all` (includes done) |
+| `max_attempts` | INTEGER | Maximum attempts, the first included (default 1: no retry) |
+| `retention_days` | INTEGER | Days to keep done and failed items (default 7) |
+| `created_at` | TEXT | Creation timestamp |
 
 ### `queue_items` — Work Queue Items
 
