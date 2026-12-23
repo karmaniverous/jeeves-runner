@@ -4,7 +4,7 @@
     "url": "https://github.com/karmaniverous/jeeves-runner/issues"
   },
   "dependencies": {
-    "@karmaniverous/jeeves": "^0.17.2",
+    "@karmaniverous/jeeves": "^0.18.0",
     "zod": "^4.6.7"
   },
   "description": "Endpoint catalog, OpenAPI document, configuration schema and types for jeeves-runner packages.",
