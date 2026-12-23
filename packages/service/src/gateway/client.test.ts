@@ -24,7 +24,6 @@ describe('Gateway client', () => {
     client = createGatewayClient({
       url: gateway.url,
       token: 'test-token',
-      timeoutMs: 2000,
     });
   });
 
@@ -93,7 +92,6 @@ describe('Gateway client', () => {
       const unreachable = createGatewayClient({
         url: 'http://127.0.0.1:1',
         token: 'test-token',
-        timeoutMs: 1000,
       });
 
       await expect(unreachable.spawnSession('x')).rejects.toThrow();

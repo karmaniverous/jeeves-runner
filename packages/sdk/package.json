@@ -4,7 +4,7 @@
     "url": "https://github.com/karmaniverous/jeeves-runner/issues"
   },
   "dependencies": {
-    "@karmaniverous/jeeves": "^0.17.2",
+    "@karmaniverous/jeeves": "^0.18.0",
     "@karmaniverous/jeeves-runner-core": "^0.9.0"
   },
   "description": "Typed TypeScript client for the jeeves-runner HTTP API: jobs, runs, manual triggers, queues, state and config, from the runner's endpoint catalog.",

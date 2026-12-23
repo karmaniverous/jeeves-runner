@@ -219,25 +219,21 @@ describe('executeJob', () => {
     expect(result.stdoutTail).toContain('cmd-output');
   });
 
-  it.skipIf(!isWindows)(
-    'should execute a .ps1 script',
-    async () => {
-      const script = join(testDir, 'test.ps1');
-      writeFileSync(script, 'Write-Output "ps1-output"\nexit 0\n');
+  it.skipIf(!isWindows)('should execute a .ps1 script', async () => {
+    const script = join(testDir, 'test.ps1');
+    writeFileSync(script, 'Write-Output "ps1-output"\nexit 0\n');
 
-      const result = await executeJob({
-        script,
-        dbPath: ':memory:',
-        jobId: 'test',
-        runId: 1,
-      });
+    const result = await executeJob({
+      script,
+      dbPath: ':memory:',
+      jobId: 'test',
+      runId: 1,
+    });
 
-      expect(result.status).toBe('ok');
-      expect(result.exitCode).toBe(0);
-      expect(result.stdoutTail).toContain('ps1-output');
-    },
-    20000,
-  );
+    expect(result.status).toBe('ok');
+    expect(result.exitCode).toBe(0);
+    expect(result.stdoutTail).toContain('ps1-output');
+  });
 
   it('should timeout long-running scripts', async () => {
     const script = join(testDir, 'slow.js');
@@ -253,7 +249,7 @@ describe('executeJob', () => {
 
     expect(result.status).toBe('timeout');
     expect(result.error).toContain('timed out');
-  }, 10000);
+  });
 
   describe('resolveCommand', () => {
     it('should use custom runner for configured extension', () => {

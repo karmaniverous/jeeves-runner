@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
 
 import {
   afterEach,
@@ -25,8 +26,8 @@ import {
   vi,
 } from 'vitest';
 
-import { closeConnection, createConnection } from '../../db/connection.js';
-import { runMigrations } from '../../db/migrations.js';
+import { closeConnection } from '../../db/connection.js';
+import { openTestDb } from '../../test-utils/db.js';
 import { runSyncCommand, type SyncOutput } from './sync-command.js';
 
 const entry = { id: 'a', manifest: { name: 'Job a', schedule: '0 * * * *' } };
@@ -51,12 +52,8 @@ describe('sync-jobs --dry-run', () => {
   }
 
   /** Create a migrated database and close it (WAL checkpointed, no sidecars). */
-  function closedDb(
-    path: string,
-    prepare?: (db: ReturnType<typeof createConnection>) => void,
-  ): void {
-    const db = createConnection(path);
-    runMigrations(db);
+  function closedDb(path: string, prepare?: (db: DatabaseSync) => void): void {
+    const db = openTestDb(path);
     prepare?.(db);
     closeConnection(db);
   }
@@ -120,8 +117,7 @@ describe('sync-jobs --dry-run', () => {
 
   it('reads through the WAL of a live connection without changing any file', () => {
     const dbPath = join(root, 'runner.sqlite');
-    const live = createConnection(dbPath);
-    runMigrations(live);
+    const live = openTestDb(dbPath);
     live
       .prepare(
         "INSERT INTO jobs (id, name, schedule, script) VALUES ('a', 'Job a', '0 * * * *', 'x')",

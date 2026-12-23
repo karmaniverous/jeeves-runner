@@ -19,6 +19,7 @@ import {
 } from 'node:worker_threads';
 
 import { createQueueOps } from '../client/queue-ops.js';
+import { skipDiskSync } from './db.js';
 
 /** Marker that tells this module it was loaded as one of its own workers. */
 const ROLE_KEY = 'jeevesRunnerTestWorkerRole';
@@ -119,6 +120,7 @@ export function startConsumer(
 function openWorkerDb(dbPath: string): DatabaseSync {
   const db = new DatabaseSync(dbPath);
   db.exec('PRAGMA busy_timeout = 5000;');
+  skipDiskSync(db);
   return db;
 }
 

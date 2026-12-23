@@ -139,6 +139,8 @@ function stubScheduler(state: WireState): Scheduler {
 export async function startWireApp(): Promise<WireApp> {
   const dir = mkdtempSync(join(tmpdir(), 'jeeves-runner-wire-'));
   const db = createConnection(join(dir, 'wire.sqlite'));
+  // As skipDiskSync in test-utils/db.ts, which the tag doesn't have.
+  db.exec('PRAGMA synchronous = OFF;');
   runMigrations(db);
   const configPath = join(dir, 'config.json');
   const writeConfig = () => {

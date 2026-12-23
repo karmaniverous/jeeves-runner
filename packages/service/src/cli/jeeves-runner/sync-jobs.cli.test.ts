@@ -9,7 +9,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { createTestDb, type TestDb } from '../../test-utils/db.js';
 
@@ -21,7 +21,6 @@ import { createTestDb, type TestDb } from '../../test-utils/db.js';
 const CLI = `"${process.execPath}" --import tsx src/cli/jeeves-runner/index.ts`;
 
 describe('sync-jobs command', () => {
-  vi.setConfig({ testTimeout: 15000 });
   let testDb: TestDb;
   let configPath: string;
   let jobsDir: string;
