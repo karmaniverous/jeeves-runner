@@ -484,7 +484,7 @@ The tooling and its configs come from [`@karmaniverous/repo-tools`](https://gith
 
 ## Releasing
 
-Each package is released on its own with `npm run release` from its directory (see [Releasing](https://github.com/karmaniverous/repo-tools#releasing) for the one-time token setup), in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Before any bump, the release runs `repo-tools check-siblings`, which stops it if one of those ranges is missing, is not a version range or does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
+Each package is released on its own with `npm run release` from its directory (see [Releasing](https://github.com/karmaniverous/repo-tools#releasing) for the one-time token setup), in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Before any bump, the release runs `repo-tools check-siblings`, which stops it if one of those ranges is missing or does not admit the workspace version, or if a path or a tag stands in `dependencies` in its place. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
 
 ## License
 
