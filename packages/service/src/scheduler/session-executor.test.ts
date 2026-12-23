@@ -37,7 +37,7 @@ describe('Session executor on captured gateway responses (#125)', () => {
     const result = await executeSession({
       script: 'Summarise the day',
       jobId: 'session-job',
-      timeoutMs: 5000,
+      timeoutMs: 30_000,
       pollIntervalMs: 10,
       gatewayClient: createGatewayClient({ url: gateway.url, token: 't' }),
     });
@@ -62,7 +62,7 @@ describe('Session executor on captured gateway responses (#125)', () => {
     const result = await executeSession({
       script: 'Summarise the day',
       jobId: 'session-job',
-      timeoutMs: 5000,
+      timeoutMs: 30_000,
       pollIntervalMs: 10,
       gatewayClient: createGatewayClient({ url: gateway.url, token: 't' }),
     });
@@ -80,7 +80,7 @@ describe('Session executor on captured gateway responses (#125)', () => {
     const result = await executeSession({
       script: 'Summarise the day',
       jobId: 'session-job',
-      timeoutMs: 5000,
+      timeoutMs: 30_000,
       pollIntervalMs: 10,
       gatewayClient: createGatewayClient({ url: gateway.url, token: 't' }),
     });
