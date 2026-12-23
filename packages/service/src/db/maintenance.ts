@@ -48,8 +48,8 @@ const HAS_ITEMS = `EXISTS (
 
 /**
  * Delete expired state entries. One that has collection items only loses its
- * value and expiry, since the items refer to it and don't expire. A row that
- * changes between the two statements waits for the next cleanup.
+ * value and expiry, since the items refer to it and don't expire. A key without
+ * items that expires between the two statements waits for the next cleanup.
  */
 function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
   const deleted = db
