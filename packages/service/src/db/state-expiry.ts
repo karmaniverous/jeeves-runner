@@ -4,9 +4,12 @@
  * @module db/state-expiry
  */
 
-/** True for a `state` row whose time to live has passed. */
+/**
+ * True for a `state` row whose time to live has passed. False without an
+ * expiry, and for one SQLite can't read, such as a year past 9999.
+ */
 export const EXPIRED_STATE =
-  "(expires_at IS NOT NULL AND datetime(expires_at) <= datetime('now'))";
+  "COALESCE(datetime(expires_at) <= datetime('now'), FALSE)";
 
 /** True for a `state` row that can still be read. */
 export const LIVE_STATE = `NOT ${EXPIRED_STATE}`;

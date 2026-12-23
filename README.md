@@ -366,7 +366,7 @@ Notifications require a Slack bot token (file path in config). Each job can over
 The runner automatically performs periodic maintenance:
 
 - **Run pruning:** Deletes run records older than `runRetentionDays` (default: 30).
-- **State cleanup:** Deletes expired state entries (runs every `stateCleanupIntervalMs`, default: 1 hour).
+- **State cleanup:** Deletes expired state entries; a key with collection items only loses its value (runs every `stateCleanupIntervalMs`, default: 1 hour).
 - **Job reconciliation:** Reconciles job schedules with the database (runs every `reconcileIntervalMs`, default: 60 seconds).
 
 All tasks run on startup and at the configured interval.

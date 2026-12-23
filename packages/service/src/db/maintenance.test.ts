@@ -126,10 +126,16 @@ describe('Maintenance', () => {
       pino({ level: 'silent' }),
     ).runNow();
 
-    expect(db.prepare('SELECT key FROM state ORDER BY key').all()).toEqual([
-      { key: 'valid' },
-      { key: 'with-items' },
+    expect(
+      db.prepare('SELECT key, value FROM state ORDER BY key').all(),
+    ).toEqual([
+      { key: 'valid', value: 'v' },
+      { key: 'with-items', value: null },
     ]);
+    // Cleared, so the key reads like one that never had a value of its own.
+    expect(
+      db.prepare(`SELECT expires_at FROM state WHERE key = 'with-items'`).get(),
+    ).toEqual({ expires_at: null });
   });
 
   it('should prune old queue items based on retention_days', () => {

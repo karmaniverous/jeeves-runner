@@ -108,6 +108,12 @@ describe('StateOps', () => {
       expect(ops.getState('test', 'live')).toBe('old');
     });
 
+    it('should keep a value whose expiry is past the year 9999', () => {
+      const ops = createStateOps(testDb.db);
+      ops.setState('test', 'far', 'v', { ttl: '9999999d' });
+      expect(ops.getState('test', 'far')).toBe('v');
+    });
+
     it('should drop a past expiry when set again without a ttl', () => {
       setAgo('past', 2);
       const ops = createStateOps(testDb.db);

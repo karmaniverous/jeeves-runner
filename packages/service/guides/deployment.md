@@ -93,7 +93,7 @@ Default: `./data/runner.sqlite`. Configure via `dbPath` in config, and use an ab
 ### Automatic Cleanup
 
 - **Run retention**: Completed run records older than `runRetentionDays` (default 30) are automatically pruned.
-- **State cleanup**: Expired state entries (those with an `expires_at` in the past) are cleaned up every `stateCleanupIntervalMs` (default 1 hour). A key that also has collection items is kept, but its expired value can no longer be read.
+- **State cleanup**: Expired state entries (those with an `expires_at` in the past) are cleaned up every `stateCleanupIntervalMs` (default 1 hour). A key that also has collection items is kept and only loses its value.
 
 ### Backup
 

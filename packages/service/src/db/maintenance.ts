@@ -41,11 +41,11 @@ function pruneOldRuns(db: DatabaseSync, days: number, logger: Logger): void {
 }
 
 /**
- * Delete expired state entries. One that has collection items stays, since the
- * items refer to it and don't expire; its value can no longer be read.
+ * Delete expired state entries. One that has collection items only loses its
+ * value and expiry, since the items refer to it and don't expire.
  */
 function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
-  const result = db
+  const deleted = db
     .prepare(
       `DELETE FROM state WHERE ${EXPIRED_STATE}
        AND NOT EXISTS (
@@ -53,9 +53,14 @@ function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
          WHERE state_items.namespace = state.namespace AND state_items.key = state.key
        )`,
     )
-    .run();
-  if (result.changes > 0) {
-    logger.info({ deleted: result.changes }, 'Cleaned expired state entries');
+    .run().changes;
+  const cleared = db
+    .prepare(
+      `UPDATE state SET value = NULL, expires_at = NULL WHERE ${EXPIRED_STATE}`,
+    )
+    .run().changes;
+  if (deleted > 0 || cleared > 0) {
+    logger.info({ deleted, cleared }, 'Cleaned expired state entries');
   }
 }
 
