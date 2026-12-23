@@ -251,13 +251,12 @@ General-purpose key-value store with optional TTL. Scripts use `getState`/`setSt
 
 Collection-oriented state store for tracking sets of items (e.g., seen thread IDs, processed message IDs).
 
-| Column       | Type | Description                                |
-| ------------ | ---- | ------------------------------------------ |
-| `namespace`  | TEXT | Logical grouping (typically job ID)        |
-| `key`        | TEXT | Collection key                             |
-| `item_key`   | TEXT | Individual item identifier                 |
-| `value`      | TEXT | Item value (string or JSON)                |
-| `expires_at` | TEXT | Optional TTL (ISO timestamp, auto-cleaned) |
+| Column      | Type | Description                         |
+| ----------- | ---- | ----------------------------------- |
+| `namespace` | TEXT | Logical grouping (typically job ID) |
+| `key`       | TEXT | Collection key                      |
+| `item_key`  | TEXT | Individual item identifier          |
+| `value`     | TEXT | Item value (string or JSON)         |
 
 ### `queues` — Queue Metadata
 
@@ -273,15 +272,15 @@ Queue-level configuration including deduplication and retention policies.
 
 Priority-ordered work queues with claim semantics. SQLite's serialized writes prevent double-claims.
 
-| Column         | Type       | Description                           |
-| -------------- | ---------- | ------------------------------------- |
-| `id`           | INTEGER PK | Auto-incrementing item ID             |
-| `queue_id`     | TEXT FK    | References `queues.id`                |
-| `payload`      | TEXT       | JSON blob                             |
-| `status`       | TEXT       | `pending`, `claimed`, `done`, `error` |
-| `priority`     | INTEGER    | Higher = more urgent                  |
-| `attempts`     | INTEGER    | Delivery attempt count                |
-| `max_attempts` | INTEGER    | Maximum retries                       |
+| Column         | Type       | Description                               |
+| -------------- | ---------- | ----------------------------------------- |
+| `id`           | INTEGER PK | Auto-incrementing item ID                 |
+| `queue_id`     | TEXT FK    | References `queues.id`                    |
+| `payload`      | TEXT       | JSON blob                                 |
+| `status`       | TEXT       | `pending`, `processing`, `done`, `failed` |
+| `priority`     | INTEGER    | Higher = more urgent                      |
+| `attempts`     | INTEGER    | Delivery attempt count                    |
+| `max_attempts` | INTEGER    | Maximum attempts, the first included      |
 
 ## Job Scripts
 

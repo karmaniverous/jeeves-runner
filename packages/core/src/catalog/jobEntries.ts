@@ -16,6 +16,7 @@ import {
   executionResultSchema,
   jobListRowSchema,
   jobRowSchema,
+  okResponseSchema,
   runRowSchema,
 } from './rows.js';
 
@@ -34,9 +35,7 @@ export const JOB_ENTRIES = [
     /** The new job. The caller chooses its id; one already in use is refused with a 409. */
     body: createJobSchema,
     /** Confirms the job was stored; sent with status 201. */
-    response: z.object({
-      /** Always `true`: a failure is an error response instead. */
-      ok: z.literal(true),
+    response: okResponseSchema.extend({
       /** The id from the request. */
       id: z.string(),
     }),
@@ -84,7 +83,7 @@ export const JOB_ENTRIES = [
     ...forJob,
     /** Sent only once the run has finished, so the request lasts as long as the job. */
     response: z.object({
-      /** How the run ended. A job that fails or times out is still a 200; read `status`. */
+      /** How the run ended. A script that fails or times out is still a 200: read `status`. A run that could not be carried out, such as a session job with no Gateway, is a 500. */
       result: executionResultSchema,
     }),
   },

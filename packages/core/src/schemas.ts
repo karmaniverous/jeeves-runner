@@ -149,7 +149,7 @@ export const createJobSchema = z.object({
     .enum(['script', 'session'])
     .default('script')
     .describe('Job type: "script" (default) or "session".'),
-  /** What a scheduled run does while the job is still running: `skip` (default) drops it without recording a run, `allow` starts another. A run started by hand ignores this. */
+  /** What a scheduled run does while the job is still running: `skip` (default) drops it without recording a run, `allow` starts another if `maxConcurrency` leaves room. A run started by hand ignores this. */
   overlap_policy: z
     .enum(['skip', 'allow'])
     .default('skip')
@@ -263,7 +263,7 @@ export const queueSchema = z.object({
   dedupExpr: z.string().nullable().optional(),
   /** Deduplication scope: 'pending' checks pending/processing items, 'all' checks all non-failed items. */
   dedupScope: z.enum(['pending', 'all']).default('pending'),
-  /** Maximum retry attempts before dead-lettering. */
+  /** Times an item may be claimed, the first included, before a failure is final: 1 (default) means no retry. */
   maxAttempts: z.number().default(1),
   /** Retention period in days for completed/failed items. */
   retentionDays: z.number().default(7),

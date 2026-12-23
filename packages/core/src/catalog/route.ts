@@ -1,5 +1,5 @@
 /**
- * Shared parts of the runner catalog entries: the `route` helper giving an entry its name, method, path, description (from `ENDPOINT_DESCRIPTIONS`) auth (`none`: the runner has no auth) and kind, and the params, query and response parts several entries share. Pure.
+ * Shared parts of the runner catalog entries: the `route` helper giving an entry its name, method, path, description (from `ENDPOINT_DESCRIPTIONS`), auth (`none`: the runner has no auth) and kind, and the params, query and response parts several entries share. Pure.
  *
  * @module catalog/route
  */
@@ -38,13 +38,13 @@ export function route<
     description: ENDPOINT_DESCRIPTIONS[name],
     /** No credential is asked for: the runner has no authentication. */
     auth: 'none',
-    /** What it does to service state: `read` changes nothing, `write` changes something, `destructive` loses data for good. The plugin's tools carry it as a hint. */
+    /** What it does to service state: `read` changes nothing, `write` changes something, `destructive` loses data for good. The plugin's tools tell the agent about `read` and `destructive`. */
     kind,
   } as const;
 }
 
 /** `:id` of a job route. */
-export const jobIdParamsSchema = z.object({
+const jobIdParamsSchema = z.object({
   /** The job ID. */
   id: z.string().describe('The job ID.'),
 });
