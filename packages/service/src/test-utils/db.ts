@@ -22,15 +22,28 @@ export interface TestDb {
   cleanup: () => void;
 }
 
+/**
+ * Stop a connection from waiting for the disk. A test database need not
+ * survive a power cut, and a wait after every migration statement takes
+ * seconds on a busy Windows machine. The setting is per connection.
+ */
+export function skipDiskSync(db: DatabaseSync): void {
+  db.exec('PRAGMA synchronous = OFF;');
+}
+
+/** Open a migrated test database at `dbPath`; the caller closes it. */
+export function openTestDb(dbPath: string): DatabaseSync {
+  const db = createConnection(dbPath);
+  skipDiskSync(db);
+  runMigrations(db);
+  return db;
+}
+
 /** Create a temporary test database with migrations applied. */
 export function createTestDb(): TestDb {
   const testDir = mkdtempSync(join(tmpdir(), 'jeeves-runner-test-'));
   const dbPath = join(testDir, 'test.db');
-  const db = createConnection(dbPath);
-  // A test database need not survive a power cut. Waiting for the disk after
-  // every migration statement takes seconds on a busy Windows machine.
-  db.exec('PRAGMA synchronous = OFF;');
-  runMigrations(db);
+  const db = openTestDb(dbPath);
 
   return {
     db,
