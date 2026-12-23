@@ -8,6 +8,8 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import type { Logger } from 'pino';
 
+import { EXPIRED_STATE } from './state-expiry.js';
+
 /** Configuration for maintenance tasks. */
 export interface MaintenanceConfig {
   /** Number of days to retain completed run records before pruning. */
@@ -28,26 +30,38 @@ export interface Maintenance {
 
 /** Delete runs older than the configured retention period. */
 function pruneOldRuns(db: DatabaseSync, days: number, logger: Logger): void {
-  const cutoffDate = new Date(
-    Date.now() - days * 24 * 60 * 60 * 1000,
-  ).toISOString();
   const result = db
-    .prepare(`DELETE FROM runs WHERE started_at < ?`)
-    .run(cutoffDate);
+    .prepare(
+      `DELETE FROM runs WHERE started_at < datetime('now', '-' || ? || ' days')`,
+    )
+    .run(days);
   if (result.changes > 0) {
     logger.info({ deleted: result.changes }, 'Pruned old runs');
   }
 }
 
-/** Delete expired state entries. */
+/** True for a `state` row that collection items refer to. */
+const HAS_ITEMS = `EXISTS (
+  SELECT 1 FROM state_items
+  WHERE state_items.namespace = state.namespace AND state_items.key = state.key
+)`;
+
+/**
+ * Delete expired state entries. One that has collection items only loses its
+ * value and expiry, since the items refer to it and don't expire. A key without
+ * items that expires between the two statements waits for the next cleanup.
+ */
 function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
-  const result = db
+  const deleted = db
+    .prepare(`DELETE FROM state WHERE ${EXPIRED_STATE} AND NOT ${HAS_ITEMS}`)
+    .run().changes;
+  const cleared = db
     .prepare(
-      `DELETE FROM state WHERE expires_at IS NOT NULL AND expires_at < datetime('now')`,
+      `UPDATE state SET value = NULL, expires_at = NULL WHERE ${EXPIRED_STATE} AND ${HAS_ITEMS}`,
     )
-    .run();
-  if (result.changes > 0) {
-    logger.info({ deleted: result.changes }, 'Cleaned expired state entries');
+    .run().changes;
+  if (deleted > 0 || cleared > 0) {
+    logger.info({ deleted, cleared }, 'Cleaned expired state entries');
   }
 }
 

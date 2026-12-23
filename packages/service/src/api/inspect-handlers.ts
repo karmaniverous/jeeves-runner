@@ -6,6 +6,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
+import { LIVE_STATE } from '../db/state-expiry.js';
 import { InvalidQueuePayload } from './errors.js';
 import { fromSync, withJsonPath } from './handler-utils.js';
 
@@ -21,9 +22,6 @@ const DEFAULT_PEEK_LIMIT = 10;
 /** Default `limit` of `GET /state/:namespace/:key`. */
 const DEFAULT_COLLECTION_LIMIT = 100;
 
-/** Live (unexpired) scalar state rows. */
-const LIVE_STATE = "(expires_at IS NULL OR expires_at > datetime('now'))";
-
 /**
  * Milliseconds since a SQLite timestamp, or null; an unparseable timestamp
  * gives null, which is what `JSON.stringify(NaN)` sent before.
@@ -33,7 +31,8 @@ const LIVE_STATE = "(expires_at IS NULL OR expires_at > datetime('now'))";
  */
 export function ageOf(oldest: string | null): number | null {
   if (!oldest) return null;
-  const age = Date.now() - new Date(oldest).getTime();
+  // SQLite writes UTC without saying so; a plain parse would read local time.
+  const age = Date.now() - Date.parse(`${oldest.replace(' ', 'T')}Z`);
   return Number.isFinite(age) ? age : null;
 }
 
