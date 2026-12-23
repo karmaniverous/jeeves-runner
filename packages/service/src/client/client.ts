@@ -23,7 +23,7 @@ export interface RunnerClient {
     key: string,
     value: string,
     options?: {
-      /** How long until the value expires: a whole number and `d`, `h` or `m` (minutes); anything else throws. Without it (or with an empty string) a new value never expires, and an existing one keeps the expiry it had. */
+      /** How long until the value expires: a whole number and `d`, `h` or `m` (minutes); anything else throws. Without it (or with an empty string) a new value never expires, and one that has not expired yet keeps the expiry it had. */
       ttl?: string;
     },
   ): void;

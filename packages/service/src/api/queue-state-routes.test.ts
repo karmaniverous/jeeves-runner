@@ -165,6 +165,19 @@ describe('Queue & State routes', () => {
     expect(body.token).toBe('abc');
   });
 
+  it('GET /state should leave out a value from the moment its ttl passes', async () => {
+    const insert = testDb.db.prepare(
+      `INSERT INTO state (namespace, key, value, expires_at) VALUES ('ttl-ns', ?, 'v', ?)`,
+    );
+    insert.run('past', new Date(Date.now() - 60_000).toISOString());
+    insert.run('live', new Date(Date.now() + 60_000).toISOString());
+
+    const all = await app.inject({ method: 'GET', url: '/state/ttl-ns' });
+    expect(all.json()).toEqual({ live: 'v' });
+    const one = await app.inject({ method: 'GET', url: '/state/ttl-ns/past' });
+    expect(one.json()).toEqual({ value: null, items: [], count: 0 });
+  });
+
   it('GET /state/:namespace?path=$.cursor should query via JSONPath', async () => {
     testDb.db
       .prepare(`INSERT INTO state (namespace, key, value) VALUES (?, ?, ?)`)

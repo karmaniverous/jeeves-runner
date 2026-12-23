@@ -8,6 +8,8 @@ import type { DatabaseSync } from 'node:sqlite';
 
 import type { Logger } from 'pino';
 
+import { EXPIRED_STATE } from './state-expiry.js';
+
 /** Configuration for maintenance tasks. */
 export interface MaintenanceConfig {
   /** Number of days to retain completed run records before pruning. */
@@ -39,11 +41,18 @@ function pruneOldRuns(db: DatabaseSync, days: number, logger: Logger): void {
   }
 }
 
-/** Delete expired state entries. */
+/**
+ * Delete expired state entries. One that has collection items stays, since the
+ * items refer to it and don't expire; its value can no longer be read.
+ */
 function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
   const result = db
     .prepare(
-      `DELETE FROM state WHERE expires_at IS NOT NULL AND expires_at < datetime('now')`,
+      `DELETE FROM state WHERE ${EXPIRED_STATE}
+       AND NOT EXISTS (
+         SELECT 1 FROM state_items
+         WHERE state_items.namespace = state.namespace AND state_items.key = state.key
+       )`,
     )
     .run();
   if (result.changes > 0) {

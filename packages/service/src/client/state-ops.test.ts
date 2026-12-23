@@ -2,7 +2,7 @@
  * Tests for state operations module.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { TestDb } from '../test-utils/db.js';
 import { createTestDb } from '../test-utils/db.js';
@@ -90,6 +90,40 @@ describe('StateOps', () => {
       )
       .run('test', 'expired-key', 'value');
     expect(ops.getState('test', 'expired-key')).toBeNull();
+  });
+
+  describe('ttl', () => {
+    /** Set `key` with a one-minute ttl, `minutesAgo` minutes ago. */
+    const setAgo = (key: string, minutesAgo: number) => {
+      vi.useFakeTimers({ now: Date.now() - minutesAgo * 60_000 });
+      createStateOps(testDb.db).setState('test', key, 'old', { ttl: '1m' });
+      vi.useRealTimers();
+    };
+
+    it('should hide a value as soon as its ttl has passed', () => {
+      setAgo('past', 2);
+      setAgo('live', 0);
+      const ops = createStateOps(testDb.db);
+      expect(ops.getState('test', 'past')).toBeNull();
+      expect(ops.getState('test', 'live')).toBe('old');
+    });
+
+    it('should drop a past expiry when set again without a ttl', () => {
+      setAgo('past', 2);
+      const ops = createStateOps(testDb.db);
+      ops.setState('test', 'past', 'new');
+      expect(ops.getState('test', 'past')).toBe('new');
+    });
+
+    it('should keep an expiry still ahead when set again without a ttl', () => {
+      setAgo('live', 0);
+      const expiry = () =>
+        testDb.db.prepare(`SELECT expires_at FROM state`).get();
+      const before = expiry();
+      createStateOps(testDb.db).setState('test', 'live', 'new');
+      expect(before).toEqual({ expires_at: expect.any(String) as string });
+      expect(expiry()).toEqual(before);
+    });
   });
 });
 

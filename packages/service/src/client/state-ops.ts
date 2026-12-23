@@ -6,6 +6,8 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
+import { EXPIRED_STATE, LIVE_STATE } from '../db/state-expiry.js';
+
 /** Parse TTL string (e.g., '30d', '24h', '60m') into ISO datetime offset from now. */
 export function parseTtl(ttl: string): string {
   const match = /^(\d+)([dhm])$/.exec(ttl);
@@ -78,7 +80,7 @@ export function createStateOps(db: DatabaseSync): StateOps {
         .prepare(
           `SELECT value FROM state 
            WHERE namespace = ? AND key = ? 
-           AND (expires_at IS NULL OR expires_at > datetime('now'))`,
+           AND ${LIVE_STATE}`,
         )
         .get(namespace, key) as { value: string } | undefined;
       return row?.value ?? null;
@@ -97,9 +99,11 @@ export function createStateOps(db: DatabaseSync): StateOps {
            ON CONFLICT(namespace, key) DO UPDATE SET value = excluded.value, expires_at = excluded.expires_at, updated_at = datetime('now')`,
         ).run(namespace, key, value, expiresAt);
       } else {
+        // An expiry still ahead is kept; one already past must not hide the
+        // new value.
         db.prepare(
           `INSERT INTO state (namespace, key, value) VALUES (?, ?, ?)
-           ON CONFLICT(namespace, key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`,
+           ON CONFLICT(namespace, key) DO UPDATE SET value = excluded.value, expires_at = CASE WHEN ${EXPIRED_STATE} THEN NULL ELSE expires_at END, updated_at = datetime('now')`,
         ).run(namespace, key, value);
       }
     },

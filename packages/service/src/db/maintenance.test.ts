@@ -84,6 +84,32 @@ describe('Maintenance', () => {
     expect(states.map((s) => s.key)).toEqual(['permanent', 'valid']);
   });
 
+  it('should clean ISO expiries on the day they pass, but keep a key with items', () => {
+    const db = testDb.db;
+    const insert = db.prepare(
+      `INSERT INTO state (namespace, key, value, expires_at) VALUES ('ns', ?, 'v', ?)`,
+    );
+    const inMinutes = (minutes: number) =>
+      new Date(Date.now() + minutes * 60_000).toISOString();
+    insert.run('expired', inMinutes(-1));
+    insert.run('valid', inMinutes(1));
+    insert.run('with-items', inMinutes(-1));
+    db.prepare(
+      `INSERT INTO state_items (namespace, key, item_key) VALUES ('ns', 'with-items', 'i')`,
+    ).run();
+
+    createMaintenance(
+      db,
+      { runRetentionDays: 30, stateCleanupIntervalMs: 60000 },
+      pino({ level: 'silent' }),
+    ).runNow();
+
+    expect(db.prepare('SELECT key FROM state ORDER BY key').all()).toEqual([
+      { key: 'valid' },
+      { key: 'with-items' },
+    ]);
+  });
+
   it('should prune old queue items based on retention_days', () => {
     const db = testDb.db;
     const logger = pino({ level: 'silent' });
