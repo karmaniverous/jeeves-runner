@@ -29,124 +29,118 @@ interface Descriptor {
   description: string;
 }
 
+/**
+ * An entry of the endpoint list, with every value kept as a literal type.
+ *
+ * @param name - Endpoint name.
+ * @param method - HTTP method.
+ * @param path - Route path.
+ * @param description - What the endpoint does.
+ * @returns The entry.
+ */
+const endpoint = <
+  const N extends string,
+  const M extends Method,
+  const P extends string,
+  const D extends string,
+>(
+  name: N,
+  method: M,
+  path: P,
+  description: D,
+) =>
+  ({
+    /** Same as the name of the endpoint's `RUNNER_CATALOG` entry. */
+    name,
+    /** HTTP method; `path` alone does not identify an endpoint. */
+    method,
+    /** Route path from the service root, with parameters as `:name`. */
+    path,
+    /** What the endpoint does, in the catalog's words except for the three standard endpoints. */
+    description,
+  }) as const;
+
 /** The endpoint list. */
 const ENDPOINTS = [
-  {
-    name: 'status',
-    method: 'GET',
-    path: '/status',
-    description:
-      'Unified status: version, uptime, total/running jobs, failed registrations, OK/error counts last hour',
-  },
-  {
-    name: 'listJobs',
-    method: 'GET',
-    path: '/jobs',
-    description: ENDPOINT_DESCRIPTIONS.listJobs,
-  },
-  {
-    name: 'createJob',
-    method: 'POST',
-    path: '/jobs',
-    description: ENDPOINT_DESCRIPTIONS.createJob,
-  },
-  {
-    name: 'jobDetail',
-    method: 'GET',
-    path: '/jobs/:id',
-    description: ENDPOINT_DESCRIPTIONS.jobDetail,
-  },
-  {
-    name: 'updateJob',
-    method: 'PATCH',
-    path: '/jobs/:id',
-    description: ENDPOINT_DESCRIPTIONS.updateJob,
-  },
-  {
-    name: 'deleteJob',
-    method: 'DELETE',
-    path: '/jobs/:id',
-    description: ENDPOINT_DESCRIPTIONS.deleteJob,
-  },
-  {
-    name: 'enableJob',
-    method: 'PATCH',
-    path: '/jobs/:id/enable',
-    description: ENDPOINT_DESCRIPTIONS.enableJob,
-  },
-  {
-    name: 'disableJob',
-    method: 'PATCH',
-    path: '/jobs/:id/disable',
-    description: ENDPOINT_DESCRIPTIONS.disableJob,
-  },
-  {
-    name: 'updateScript',
-    method: 'PUT',
-    path: '/jobs/:id/script',
-    description: ENDPOINT_DESCRIPTIONS.updateScript,
-  },
-  {
-    name: 'triggerJob',
-    method: 'POST',
-    path: '/jobs/:id/run',
-    description: ENDPOINT_DESCRIPTIONS.triggerJob,
-  },
-  {
-    name: 'jobRuns',
-    method: 'GET',
-    path: '/jobs/:id/runs',
-    description: ENDPOINT_DESCRIPTIONS.jobRuns,
-  },
-  {
-    name: 'config',
-    method: 'GET',
-    path: '/config',
-    description: 'Query effective configuration (optional JSONPath)',
-  },
-  {
-    name: 'configApply',
-    method: 'POST',
-    path: '/config/apply',
-    description:
-      'Apply a config patch (validates, merges, writes, triggers reconciliation)',
-  },
-  {
-    name: 'listQueues',
-    method: 'GET',
-    path: '/queues',
-    description: ENDPOINT_DESCRIPTIONS.listQueues,
-  },
-  {
-    name: 'queueStatus',
-    method: 'GET',
-    path: '/queues/:name/status',
-    description: ENDPOINT_DESCRIPTIONS.queueStatus,
-  },
-  {
-    name: 'queuePeek',
-    method: 'GET',
-    path: '/queues/:name/peek',
-    description: ENDPOINT_DESCRIPTIONS.queuePeek,
-  },
-  {
-    name: 'listNamespaces',
-    method: 'GET',
-    path: '/state',
-    description: ENDPOINT_DESCRIPTIONS.listNamespaces,
-  },
-  {
-    name: 'queryState',
-    method: 'GET',
-    path: '/state/:namespace',
-    description: ENDPOINT_DESCRIPTIONS.queryState,
-  },
-  {
-    name: 'queryCollection',
-    method: 'GET',
-    path: '/state/:namespace/:key',
-    description: ENDPOINT_DESCRIPTIONS.queryCollection,
-  },
+  endpoint(
+    'status',
+    'GET',
+    '/status',
+    'Unified status: version, uptime, total/running jobs, failed registrations, OK/error counts last hour',
+  ),
+  endpoint('listJobs', 'GET', '/jobs', ENDPOINT_DESCRIPTIONS.listJobs),
+  endpoint('createJob', 'POST', '/jobs', ENDPOINT_DESCRIPTIONS.createJob),
+  endpoint('jobDetail', 'GET', '/jobs/:id', ENDPOINT_DESCRIPTIONS.jobDetail),
+  endpoint('updateJob', 'PATCH', '/jobs/:id', ENDPOINT_DESCRIPTIONS.updateJob),
+  endpoint('deleteJob', 'DELETE', '/jobs/:id', ENDPOINT_DESCRIPTIONS.deleteJob),
+  endpoint(
+    'enableJob',
+    'PATCH',
+    '/jobs/:id/enable',
+    ENDPOINT_DESCRIPTIONS.enableJob,
+  ),
+  endpoint(
+    'disableJob',
+    'PATCH',
+    '/jobs/:id/disable',
+    ENDPOINT_DESCRIPTIONS.disableJob,
+  ),
+  endpoint(
+    'updateScript',
+    'PUT',
+    '/jobs/:id/script',
+    ENDPOINT_DESCRIPTIONS.updateScript,
+  ),
+  endpoint(
+    'triggerJob',
+    'POST',
+    '/jobs/:id/run',
+    ENDPOINT_DESCRIPTIONS.triggerJob,
+  ),
+  endpoint('jobRuns', 'GET', '/jobs/:id/runs', ENDPOINT_DESCRIPTIONS.jobRuns),
+  endpoint(
+    'config',
+    'GET',
+    '/config',
+    'Query effective configuration (optional JSONPath)',
+  ),
+  endpoint(
+    'configApply',
+    'POST',
+    '/config/apply',
+    'Apply a config patch (validates, merges, writes, triggers reconciliation)',
+  ),
+  endpoint('listQueues', 'GET', '/queues', ENDPOINT_DESCRIPTIONS.listQueues),
+  endpoint(
+    'queueStatus',
+    'GET',
+    '/queues/:name/status',
+    ENDPOINT_DESCRIPTIONS.queueStatus,
+  ),
+  endpoint(
+    'queuePeek',
+    'GET',
+    '/queues/:name/peek',
+    ENDPOINT_DESCRIPTIONS.queuePeek,
+  ),
+  endpoint(
+    'listNamespaces',
+    'GET',
+    '/state',
+    ENDPOINT_DESCRIPTIONS.listNamespaces,
+  ),
+  endpoint(
+    'queryState',
+    'GET',
+    '/state/:namespace',
+    ENDPOINT_DESCRIPTIONS.queryState,
+  ),
+  endpoint(
+    'queryCollection',
+    'GET',
+    '/state/:namespace/:key',
+    ENDPOINT_DESCRIPTIONS.queryCollection,
+  ),
 ] as const satisfies readonly Descriptor[];
 
 /** Union of all endpoint names. */

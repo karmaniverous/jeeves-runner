@@ -22,7 +22,10 @@ export interface RunnerClient {
     namespace: string,
     key: string,
     value: string,
-    options?: { ttl?: string },
+    options?: {
+      /** How long until the value expires: a whole number and `d`, `h` or `m` (minutes); anything else throws. Without it a new value never expires, and an existing one keeps the expiry it had. */
+      ttl?: string;
+    },
   ): void;
   /** Delete a state value by namespace and key. */
   deleteState(namespace: string, key: string): void;
@@ -47,13 +50,23 @@ export interface RunnerClient {
   listItemKeys(
     namespace: string,
     key: string,
-    options?: { limit?: number; order?: 'asc' | 'desc' },
+    options?: {
+      /** Most keys to return. Absent or 0 returns all of them. */
+      limit?: number;
+      /** By last update: `desc` (default) is newest first, `asc` oldest first. */
+      order?: 'asc' | 'desc';
+    },
   ): string[];
   /** Add an item to a queue with optional priority and max attempts. Returns the queue item ID, or -1 if skipped due to deduplication. */
   enqueue(
     queue: string,
     payload: unknown,
-    options?: { priority?: number; maxAttempts?: number },
+    options?: {
+      /** Higher is claimed first; items of equal priority go oldest first. Default 0. */
+      priority?: number;
+      /** Times the item may be claimed, the first included, before a failure is final. Default: the queue's own setting, or 1 if the queue isn't defined. */
+      maxAttempts?: number;
+    },
   ): number;
   /**
    * Claim and retrieve items from a queue for processing. Returns array of queue items with id and payload.

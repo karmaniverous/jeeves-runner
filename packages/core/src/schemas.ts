@@ -139,18 +139,22 @@ export const createJobSchema = z.object({
     env: true,
     args: true,
   }).shape,
+  /** How to read `script`: `path` (default) is a file to run, `inline` is JavaScript source. Session jobs ignore it. */
   source_type: z
     .enum(['path', 'inline'])
     .default('path')
     .describe('Script source: "path" (default) or "inline".'),
+  /** `script` (default) runs a process; `session` starts a Gateway session with `script` as its prompt (the text itself, or a .md or .txt file) and needs the Gateway configured. */
   type: z
     .enum(['script', 'session'])
     .default('script')
     .describe('Job type: "script" (default) or "session".'),
+  /** What a scheduled run does while the job is still running: `skip` (default) drops it without recording a run, `allow` starts another. A run started by hand ignores this. */
   overlap_policy: z
     .enum(['skip', 'allow'])
     .default('skip')
     .describe('"skip" (default) or "allow" concurrent runs.'),
+  /** Whether the schedule runs the job (default `true`). A disabled job can still be run by hand. */
   enabled: z.boolean().default(true).describe('Whether the job is enabled.'),
 });
 

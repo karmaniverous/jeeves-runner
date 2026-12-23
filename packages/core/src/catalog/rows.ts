@@ -128,7 +128,10 @@ export const runnerHealthSchema = z.object({
 });
 
 /** `{ ok: true }`. */
-export const okResponseSchema = z.object({ ok: z.literal(true) });
+export const okResponseSchema = z.object({
+  /** Always `true`: a failure is an error response instead. */
+  ok: z.literal(true),
+});
 
 /** JSONPath matches: `{ result, count }`. Strict, so a state map whose keys happen to be `result` and `count` is never read as one. */
 export const jsonPathResultSchema = z.strictObject({

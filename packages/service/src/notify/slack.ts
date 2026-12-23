@@ -35,7 +35,14 @@ export interface Notifier {
   ): Promise<void>;
   /** Dispatch notification based on execution result and per-job channel config. */
   dispatchResult(
-    result: { status: string; durationMs: number; error: string | null },
+    result: {
+      /** The run's outcome: `ok` goes to `onSuccess`, anything else to `onFailure`. */
+      status: string;
+      /** How long the run took, in milliseconds; the message shows seconds. */
+      durationMs: number;
+      /** Added to the end of a failure message; null when there is nothing to add. */
+      error: string | null;
+    },
     jobName: string,
     onSuccess: string | null,
     onFailure: string | null,
