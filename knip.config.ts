@@ -15,10 +15,11 @@ export default createKnipConfig({
       entry: ['vitest.tool-record.config.ts', 'src/test/toolRecord.record.ts'],
     },
     'packages/service': {
-      // The scripts are run by hand; capture-wire.ts runs the recorder, in a
-      // checkout of the recorded tag.
+      // Scripts run by hand; capture-wire.ts runs the recorder, in a checkout
+      // of the recorded tag.
       entry: [
-        'scripts/*.ts',
+        'scripts/capture-wire.ts',
+        'scripts/seed-jobs.ts',
         'vitest.wire-record.config.ts',
         'src/test/wire/wireRecord.record.ts',
       ],
