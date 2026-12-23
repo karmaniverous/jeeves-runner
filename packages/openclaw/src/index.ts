@@ -21,8 +21,8 @@ import { CONFIG_ROOT_READERS } from './toolGating.js';
  *
  * @remarks
  * Always succeeds, even with no plugin config: `configRoot` is resolved
- * lazily (see {@link createConfigRootGate}). Only tools that read
- * `configRoot` are gated (see {@link CONFIG_ROOT_READERS}); HTTP-only tools
+ * lazily (see `createConfigRootGate`). Only tools that read
+ * `configRoot` are gated (see `CONFIG_ROOT_READERS`); HTTP-only tools
  * work without it. `apiUrl` is resolved on every call.
  */
 export default function register(api: PluginApi): void {

@@ -9,6 +9,7 @@ import { checkOpenApiDrift } from '@karmaniverous/jeeves/openapi';
 import { Validator } from '@seriousme/openapi-schema-validator';
 import { describe, expect, it } from 'vitest';
 
+import releaseConfig from '../.release-it.js';
 import { OPENAPI_FILE, openApiInfo } from '../scripts/openapiInfo.js';
 import { RUNNER_CATALOG } from './catalog.js';
 import * as root from './index.js';
@@ -39,7 +40,6 @@ const pkg = JSON.parse(
   exports: Record<string, unknown>;
   dependencies?: Record<string, string>;
   scripts: Record<string, string>;
-  'release-it': { hooks: Record<string, string[]> };
 };
 
 describe('openapi.json', () => {
@@ -99,9 +99,10 @@ describe('package.json', () => {
     expect(pkg.exports['./openapi.json']).toBe('./openapi.json');
   });
 
-  it('regenerates openapi.json after each release bump, then rebuilds', () => {
+  it('regenerates openapi.json after each release bump, then rebuilds', async () => {
     expect(pkg.scripts.openapi).toBe('tsx scripts/write-openapi.ts');
-    const hooks = pkg['release-it'].hooks['after:bump'];
+    const { hooks: all } = await releaseConfig;
+    const hooks = all?.['after:bump'] as string[];
     // dist inlines the document, so it must be rebuilt after regeneration
     // or the published RUNNER_OPENAPI_DOCUMENT carries the old version.
     expect(hooks.indexOf('npm run build')).toBeGreaterThan(

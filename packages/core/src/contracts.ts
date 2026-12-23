@@ -91,9 +91,7 @@ interface NamespacesResponseShape {
 }
 
 /** GET /state/:namespace response — scalar state as key-value map. */
-interface StateResponseShape {
-  [key: string]: string | null;
-}
+type StateResponseShape = Record<string, string | null>;
 
 /** Single item in a state collection. */
 interface StateCollectionItemShape {

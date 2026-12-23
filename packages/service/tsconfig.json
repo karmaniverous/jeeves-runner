@@ -1,12 +1,12 @@
 {
-  "extends": "../../tsconfig.json",
+  "extends": ["@karmaniverous/repo-tools/tsconfig/base.json"],
   "compilerOptions": {
+    "tsBuildInfoFile": "./.tsbuildinfo",
     "paths": {
       "@karmaniverous/jeeves-runner-core": ["../core/src/index.ts"],
       "@karmaniverous/jeeves-runner-sdk": ["../sdk/src/index.ts"]
-    },
-    "types": ["node", "vitest/globals"]
+    }
   },
-  "include": ["**/*"],
-  "exclude": ["coverage", "dist", "docs", "node_modules", ".rollup.cache"]
+  "exclude": ["coverage", "dist", "docs", "node_modules"],
+  "include": ["**/*", ".release-it.ts"]
 }

@@ -16,7 +16,9 @@ const mockFetchJson = fetchJson as Mock;
 describe('createNotifier', () => {
   it('should warn and skip when no token configured', async () => {
     const notifier = createNotifier({ slackToken: null });
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     await notifier.notifySuccess('Test Job', 5000, 'C123');
     expect(warnSpy).toHaveBeenCalledWith(

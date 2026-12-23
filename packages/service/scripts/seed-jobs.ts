@@ -59,7 +59,7 @@ const fixedJobs: JobDef[] = [
 ];
 
 // Rotation jobs in order (matched to prime intervals)
-const rotationJobs: Array<Omit<JobDef, 'schedule'>> = [
+const rotationJobs: Omit<JobDef, 'schedule'>[] = [
   {
     id: 'drain-email-updates',
     name: 'Drain Email Update Queue',

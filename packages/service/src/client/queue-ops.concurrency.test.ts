@@ -25,7 +25,7 @@ function seed(testDb: TestDb, count: number): void {
 function attemptsById(testDb: TestDb): Map<number, number> {
   const rows = testDb.db
     .prepare('SELECT id, attempts FROM queue_items WHERE queue_id = ?')
-    .all(QUEUE) as Array<{ id: number; attempts: number }>;
+    .all(QUEUE) as { id: number; attempts: number }[];
   return new Map(rows.map((r) => [r.id, r.attempts]));
 }
 
@@ -75,7 +75,7 @@ describe('dequeue with a competing writer', () => {
     expect([...before.values()]).toEqual([0, 0]);
     const statuses = testDb.db
       .prepare('SELECT DISTINCT status FROM queue_items WHERE queue_id = ?')
-      .all(QUEUE) as Array<{ status: string }>;
+      .all(QUEUE) as { status: string }[];
     expect(statuses).toEqual([{ status: 'pending' }]);
 
     // Once the lock is free, a fresh dequeue succeeds.

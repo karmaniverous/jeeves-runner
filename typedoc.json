@@ -1,6 +1,9 @@
 {
-  "entryPoints": ["./packages/service/src/index.ts"],
-  "tsconfig": "./packages/service/tsconfig.json",
+  "$schema": "https://typedoc.org/schema.json",
+  "extends": ["@karmaniverous/repo-tools/typedoc/base.json"],
+  "entryPointStrategy": "packages",
+  "entryPoints": ["./packages/*"],
+  "out": "./docs/",
   "highlightLanguages": [
     "bash",
     "console",
@@ -20,28 +23,13 @@
     "yml"
   ],
   "hostedBaseUrl": "https://docs.karmanivero.us/jeeves-runner",
+  "name": "jeeves-runner",
   "navigationLinks": {
     "GitHub": "https://github.com/karmaniverous/jeeves-runner"
   },
-  "out": "./docs/",
-  "plugin": ["typedoc-plugin-mdn-links", "typedoc-plugin-replace-text"],
   "projectDocuments": [
     "./packages/service/CHANGELOG.md",
     "./packages/service/guides/index.md",
     "./packages/openclaw/guides/index.md"
-  ],
-  "replaceText": {
-    "replacements": [
-      {
-        "pattern": "<!-- TYPEDOC_EXCLUDE -->.*?<!-- /TYPEDOC_EXCLUDE -->",
-        "flags": "gis",
-        "replace": ""
-      }
-    ]
-  },
-  "searchInComments": true,
-  "searchInDocuments": true,
-  "validation": {
-    "notDocumented": true
-  }
+  ]
 }

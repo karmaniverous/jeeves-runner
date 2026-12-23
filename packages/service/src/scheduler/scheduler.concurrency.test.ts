@@ -77,7 +77,7 @@ describe('scheduler maxConcurrency (#113)', () => {
       .prepare(
         "SELECT job_id, trigger, error FROM runs WHERE status = 'skipped'",
       )
-      .all() as Array<{ job_id: string; trigger: string; error: string }>;
+      .all() as { job_id: string; trigger: string; error: string }[];
   }
 
   it('refuses a manual trigger at the limit with MaxConcurrencyError, unrecorded (#118)', async () => {

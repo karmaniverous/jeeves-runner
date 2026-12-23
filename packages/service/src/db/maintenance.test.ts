@@ -78,9 +78,9 @@ describe('Maintenance', () => {
     maintenance.runNow();
     maintenance.stop();
 
-    const states = db
-      .prepare('SELECT key FROM state ORDER BY key')
-      .all() as Array<{ key: string }>;
+    const states = db.prepare('SELECT key FROM state ORDER BY key').all() as {
+      key: string;
+    }[];
     expect(states.map((s) => s.key)).toEqual(['permanent', 'valid']);
   });
 
@@ -117,7 +117,7 @@ describe('Maintenance', () => {
 
     const items = db
       .prepare('SELECT payload FROM queue_items WHERE queue_id = ?')
-      .all('test-q') as Array<{ payload: string }>;
+      .all('test-q') as { payload: string }[];
     expect(items).toHaveLength(2);
     const payloads = items.map((i) => String(JSON.parse(i.payload)));
     expect(payloads).toEqual(expect.arrayContaining(['recent', 'pending']));

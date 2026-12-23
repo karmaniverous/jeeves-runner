@@ -84,7 +84,7 @@ describe('API routes', () => {
 
     expect(response.statusCode).toBe(200);
     const body = JSON.parse(response.body) as {
-      jobs: Array<{ id: string; name: string }>;
+      jobs: { id: string; name: string }[];
     };
     expect(body.jobs).toHaveLength(1);
     expect(body.jobs[0]?.id).toBe('test-job');

@@ -29,5 +29,5 @@ it('records every scenario', async () => {
   for (const scenario of WIRE_SCENARIOS) {
     records[scenario.name] = await runScenario(wire, scenario);
   }
-  writeFileSync(out as string, JSON.stringify(records, null, 2) + '\n');
+  writeFileSync(out!, JSON.stringify(records, null, 2) + '\n');
 }, 120_000);

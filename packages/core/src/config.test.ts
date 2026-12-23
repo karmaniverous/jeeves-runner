@@ -26,7 +26,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('migrates deprecated gateway object to flat keys', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     const config = runnerConfigSchema.parse({
       gateway: { url: 'http://old-gateway:8080' },
@@ -42,7 +44,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('migrates deprecated log key to logging', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     const config = runnerConfigSchema.parse({
       log: { level: 'debug', file: '/tmp/old.log' },
@@ -58,7 +62,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('migrates full old config shape (gateway + log) in one pass', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     const config = runnerConfigSchema.parse({
       gateway: { url: 'http://old-gateway:8080' },
@@ -75,7 +81,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('prefers new keys when both old and new are present', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     const config = runnerConfigSchema.parse({
       logging: { level: 'error' },
@@ -92,7 +100,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('warns specifically about gateway.tokenPath removal', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     const config = runnerConfigSchema.parse({
       gateway: {
@@ -126,7 +136,9 @@ describe('runnerConfigSchema', () => {
   });
 
   it('removes deprecated log key even when logging is present', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
 
     // Simulate the preprocess output — log should be stripped
     const config = runnerConfigSchema.parse({

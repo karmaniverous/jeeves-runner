@@ -34,7 +34,7 @@ export function createMockNotifier(): Notifier {
   return {
     notifySuccess: vi.fn(() => Promise.resolve(undefined)),
     notifyFailure: vi.fn(() => Promise.resolve(undefined)),
-    dispatchResult: vi.fn(async () => {}),
+    dispatchResult: vi.fn(() => Promise.resolve()),
   };
 }
 
@@ -51,7 +51,7 @@ export function createSchedulerMocks() {
 
   const notifySuccessMock = vi.fn(() => Promise.resolve(undefined));
   const notifyFailureMock = vi.fn(() => Promise.resolve(undefined));
-  const dispatchResultMock = vi.fn(async () => {});
+  const dispatchResultMock = vi.fn(() => Promise.resolve());
 
   const notifier: Notifier = {
     notifySuccess: notifySuccessMock,

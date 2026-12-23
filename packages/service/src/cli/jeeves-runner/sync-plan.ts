@@ -41,7 +41,7 @@ export function scheduleError(id: string, schedule: string): string | null {
 function readStoredJobs(db: DatabaseSync): Map<string, JobRow> {
   const rows = db
     .prepare(`SELECT id, enabled, ${UPDATABLE_COLUMNS.join(', ')} FROM jobs`)
-    .all() as unknown as Array<JobRow & { id: string }>;
+    .all() as unknown as (JobRow & { id: string })[];
   return new Map(rows.map((r) => [r.id, r]));
 }
 
@@ -73,7 +73,7 @@ type ColumnSet = [string, SQLInputValue];
 /** Pending writes computed by {@link planSync}. */
 interface SyncPlan {
   inserts: DesiredJob[];
-  updates: Array<{ id: string; sets: ColumnSet[] }>;
+  updates: { id: string; sets: ColumnSet[] }[];
   disables: string[];
 }
 

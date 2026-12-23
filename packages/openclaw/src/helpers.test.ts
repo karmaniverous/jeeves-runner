@@ -10,7 +10,7 @@ import { getApiUrl, resolveConfigRoot } from './helpers.js';
 
 describe('getApiUrl', () => {
   it('returns default URL when no config', () => {
-    const api: PluginApi = { registerTool: () => {} };
+    const api: PluginApi = { registerTool: () => undefined };
     expect(getApiUrl(api)).toBe('http://127.0.0.1:1937');
   });
 
@@ -25,7 +25,7 @@ describe('getApiUrl', () => {
           },
         },
       },
-      registerTool: () => {},
+      registerTool: () => undefined,
     };
     expect(getApiUrl(api)).toBe('http://localhost:3100');
   });
@@ -38,13 +38,13 @@ describe('resolveConfigRoot', () => {
 
   it('returns undefined when configRoot is not configured', () => {
     vi.stubEnv('JEEVES_CONFIG_ROOT', '');
-    const api: PluginApi = { registerTool: () => {} };
+    const api: PluginApi = { registerTool: () => undefined };
     expect(resolveConfigRoot(api)).toBeUndefined();
   });
 
   it('falls back to JEEVES_CONFIG_ROOT', () => {
     vi.stubEnv('JEEVES_CONFIG_ROOT', '/env/config');
-    const api: PluginApi = { registerTool: () => {} };
+    const api: PluginApi = { registerTool: () => undefined };
     expect(resolveConfigRoot(api)).toBe('/env/config');
   });
 
@@ -59,7 +59,7 @@ describe('resolveConfigRoot', () => {
           },
         },
       },
-      registerTool: () => {},
+      registerTool: () => undefined,
     };
     expect(resolveConfigRoot(api)).toBe('/custom/config');
   });

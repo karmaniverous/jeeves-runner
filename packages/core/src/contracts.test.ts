@@ -36,7 +36,9 @@ describe('contracts (deprecated)', () => {
       expect(at).toBeGreaterThan(0);
       const doc = source.slice(source.lastIndexOf('/**', at), at);
       expect(doc).toContain(`@deprecated Use \`${replacement}`);
-      expect(source).toContain(`interface ${name}Shape`);
+      expect(source).toMatch(
+        new RegExp(`^(interface|type) ${name}Shape\\b`, 'm'),
+      );
     },
   );
 

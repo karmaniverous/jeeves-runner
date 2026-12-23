@@ -72,8 +72,8 @@ describe('createScheduler overlap policies', () => {
     const scheduler = createTestScheduler(db, mocks, { maxConcurrency: 10 });
 
     // Trigger manually twice in rapid succession (bypass scheduler timer).
-    const p1 = scheduler.triggerJob('overlap-test').catch(() => {});
-    const p2 = scheduler.triggerJob('overlap-test').catch(() => {});
+    const p1 = scheduler.triggerJob('overlap-test').catch(() => undefined);
+    const p2 = scheduler.triggerJob('overlap-test').catch(() => undefined);
 
     await Promise.allSettled([p1, p2]);
 

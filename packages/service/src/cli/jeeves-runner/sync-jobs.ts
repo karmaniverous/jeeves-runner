@@ -48,12 +48,7 @@ import {
 
 export { syncJobs } from './sync-legacy.js';
 export { formatSyncReport } from './sync-report.js';
-export type {
-  FieldDiff,
-  SyncDetails,
-  SyncOptions,
-  SyncResult,
-} from './sync-types.js';
+export type { SyncOptions, SyncResult } from './sync-types.js';
 export { SyncFatalError } from './sync-types.js';
 
 /** Options for the jeeves-scripts source. */

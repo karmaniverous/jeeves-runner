@@ -31,5 +31,5 @@ export const descriptor: JeevesComponentDescriptor = {
   // What `runner_service install` registers: the same command as the
   // service's own descriptor, with absolute paths (serviceStart.ts).
   startCommand: (configPath: string) => serviceStartCommand(configPath),
-  async run() {},
+  run: () => Promise.resolve(),
 };

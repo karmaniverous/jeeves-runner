@@ -22,7 +22,7 @@ it('records the tool baseline', async () => {
     records[scenario.name] = await runToolScenario(scenario);
   }
   writeFileSync(
-    out as string,
+    out!,
     JSON.stringify({ definitions: toolDefinitions(), records }, null, 2) + '\n',
   );
 });
