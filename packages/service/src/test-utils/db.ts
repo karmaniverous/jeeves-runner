@@ -27,6 +27,9 @@ export function createTestDb(): TestDb {
   const testDir = mkdtempSync(join(tmpdir(), 'jeeves-runner-test-'));
   const dbPath = join(testDir, 'test.db');
   const db = createConnection(dbPath);
+  // A test database need not survive a power cut. Waiting for the disk after
+  // every migration statement takes seconds on a busy Windows machine.
+  db.exec('PRAGMA synchronous = OFF;');
   runMigrations(db);
 
   return {
