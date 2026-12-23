@@ -40,23 +40,24 @@ function pruneOldRuns(db: DatabaseSync, days: number, logger: Logger): void {
   }
 }
 
+/** True for a `state` row that collection items refer to. */
+const HAS_ITEMS = `EXISTS (
+  SELECT 1 FROM state_items
+  WHERE state_items.namespace = state.namespace AND state_items.key = state.key
+)`;
+
 /**
  * Delete expired state entries. One that has collection items only loses its
- * value and expiry, since the items refer to it and don't expire.
+ * value and expiry, since the items refer to it and don't expire. A row that
+ * changes between the two statements waits for the next cleanup.
  */
 function cleanExpiredState(db: DatabaseSync, logger: Logger): void {
   const deleted = db
-    .prepare(
-      `DELETE FROM state WHERE ${EXPIRED_STATE}
-       AND NOT EXISTS (
-         SELECT 1 FROM state_items
-         WHERE state_items.namespace = state.namespace AND state_items.key = state.key
-       )`,
-    )
+    .prepare(`DELETE FROM state WHERE ${EXPIRED_STATE} AND NOT ${HAS_ITEMS}`)
     .run().changes;
   const cleared = db
     .prepare(
-      `UPDATE state SET value = NULL, expires_at = NULL WHERE ${EXPIRED_STATE}`,
+      `UPDATE state SET value = NULL, expires_at = NULL WHERE ${EXPIRED_STATE} AND ${HAS_ITEMS}`,
     )
     .run().changes;
   if (deleted > 0 || cleared > 0) {

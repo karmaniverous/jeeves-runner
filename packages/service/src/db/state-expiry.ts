@@ -9,7 +9,7 @@
  * expiry, and for one SQLite can't read, such as a year past 9999.
  */
 export const EXPIRED_STATE =
-  "COALESCE(datetime(expires_at) <= datetime('now'), FALSE)";
+  "(expires_at IS NOT NULL AND COALESCE(datetime(expires_at) <= datetime('now'), FALSE))";
 
 /** True for a `state` row that can still be read. */
 export const LIVE_STATE = `NOT ${EXPIRED_STATE}`;

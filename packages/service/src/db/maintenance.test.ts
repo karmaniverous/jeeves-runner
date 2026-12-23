@@ -138,6 +138,29 @@ describe('Maintenance', () => {
     ).toEqual({ expires_at: null });
   });
 
+  it('should leave a key that expires during the cleanup for the next one', () => {
+    const db = testDb.db;
+    db.exec(`
+      INSERT INTO state (namespace, key, value, expires_at) VALUES
+        ('ns', 'first', 'v', datetime('now', '-1 minute')),
+        ('ns', 'second', 'v', datetime('now', '+1 minute'));
+      -- Deleting 'first' stands in for the time that passes.
+      CREATE TEMP TRIGGER time_passes AFTER DELETE ON state BEGIN
+        UPDATE state SET expires_at = datetime('now', '-1 minute');
+      END;`);
+    const maintenance = createMaintenance(
+      db,
+      { runRetentionDays: 30, stateCleanupIntervalMs: 60000 },
+      pino({ level: 'silent' }),
+    );
+    const keys = () => db.prepare('SELECT key, value FROM state').all();
+
+    maintenance.runNow();
+    expect(keys()).toEqual([{ key: 'second', value: 'v' }]);
+    maintenance.runNow();
+    expect(keys()).toEqual([]);
+  });
+
   it('should prune old queue items based on retention_days', () => {
     const db = testDb.db;
     const logger = pino({ level: 'silent' });
