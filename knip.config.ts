@@ -10,13 +10,11 @@ import { createKnipConfig } from '@karmaniverous/repo-tools/knip';
 export default createKnipConfig({
   root: import.meta.dirname,
   overrides: {
-    'packages/core': { project: ['scripts/**/*.ts'] },
     // Run by hand, to record the plugin tool baseline.
     'packages/openclaw': {
       entry: ['vitest.tool-record.config.ts', 'src/test/toolRecord.record.ts'],
     },
     'packages/service': {
-      project: ['scripts/**/*.ts'],
       // The scripts are run by hand; capture-wire.ts runs the recorder, in a
       // checkout of the recorded tag.
       entry: [

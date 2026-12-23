@@ -6,4 +6,11 @@
  */
 import { createReleaseItConfig } from '@karmaniverous/repo-tools/release-it';
 
-export default createReleaseItConfig({ cwd: import.meta.dirname });
+export default createReleaseItConfig({
+  cwd: import.meta.dirname,
+  // The package can't work without these, so a release must list them.
+  siblings: [
+    '@karmaniverous/jeeves-runner-core',
+    '@karmaniverous/jeeves-runner-sdk',
+  ],
+});
