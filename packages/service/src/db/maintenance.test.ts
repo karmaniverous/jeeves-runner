@@ -51,6 +51,28 @@ describe('Maintenance', () => {
     expect(runs).toHaveLength(1);
   });
 
+  it('should keep a run until the whole retention period has passed', () => {
+    const db = testDb.db;
+    db.prepare(
+      `INSERT INTO jobs (id, name, schedule, script) VALUES ('j1', 'J1', '0 * * * *', 'echo 1')`,
+    ).run();
+    const insert = db.prepare(
+      `INSERT INTO runs (job_id, status, started_at) VALUES ('j1', ?, datetime('now', '-30 days', ?))`,
+    );
+    insert.run('ok', '+1 minute');
+    insert.run('error', '-1 minute');
+
+    createMaintenance(
+      db,
+      { runRetentionDays: 30, stateCleanupIntervalMs: 60000 },
+      pino({ level: 'silent' }),
+    ).runNow();
+
+    expect(db.prepare('SELECT status FROM runs').all()).toEqual([
+      { status: 'ok' },
+    ]);
+  });
+
   it('should clean expired state entries', () => {
     const db = testDb.db;
     const logger = pino({ level: 'silent' });

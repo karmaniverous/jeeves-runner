@@ -169,11 +169,13 @@ describe('ageOf', () => {
     expect(ageOf('not a date')).toBeNull();
   });
 
-  it('is the milliseconds since the timestamp', () => {
+  it('is the milliseconds since the UTC timestamp, whatever the local time zone', () => {
+    vi.stubEnv('TZ', 'Asia/Singapore');
     vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 0, 1, 0, 0, 5) });
     try {
-      expect(ageOf('2026-01-01T00:00:00Z')).toBe(5000);
+      expect(ageOf('2026-01-01 00:00:00')).toBe(5000);
     } finally {
+      vi.unstubAllEnvs();
       vi.useRealTimers();
     }
   });

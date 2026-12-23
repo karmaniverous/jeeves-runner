@@ -31,7 +31,8 @@ const DEFAULT_COLLECTION_LIMIT = 100;
  */
 export function ageOf(oldest: string | null): number | null {
   if (!oldest) return null;
-  const age = Date.now() - new Date(oldest).getTime();
+  // SQLite writes UTC without saying so; a plain parse would read local time.
+  const age = Date.now() - Date.parse(`${oldest.replace(' ', 'T')}Z`);
   return Number.isFinite(age) ? age : null;
 }
 
