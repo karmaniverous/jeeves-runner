@@ -1,0 +1,24 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "extends": ["@karmaniverous/repo-tools/typedoc/base.json"],
+  "entryPoints": ["./src/index.ts"],
+  "intentionallyNotExported": [
+    "src/contracts.ts:JobListItemShape",
+    "src/contracts.ts:JobsResponseShape",
+    "src/contracts.ts:JobDetailResponseShape",
+    "src/contracts.ts:RunRecordShape",
+    "src/contracts.ts:RunsResponseShape",
+    "src/contracts.ts:QueuesResponseShape",
+    "src/contracts.ts:QueueStatusResponseShape",
+    "src/contracts.ts:QueuePeekItemShape",
+    "src/contracts.ts:QueuePeekResponseShape",
+    "src/contracts.ts:NamespacesResponseShape",
+    "src/contracts.ts:StateResponseShape",
+    "src/contracts.ts:StateCollectionItemShape",
+    "src/contracts.ts:CollectionResponseShape",
+    "src/endpoints.ts:EndpointOf",
+    "src/endpoints.ts:Descriptor",
+    "src/endpoints.ts:Name",
+    "src/endpoints.ts:Method"
+  ]
+}

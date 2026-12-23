@@ -65,7 +65,7 @@ export function createInspectHandlers(deps: InspectHandlerDeps) {
     listQueues: () => {
       const rows = db
         .prepare('SELECT DISTINCT queue_id FROM queue_items')
-        .all() as Array<{ queue_id: string | null }>;
+        .all() as { queue_id: string | null }[];
       return { status: 200, body: { queues: rows.map((r) => r.queue_id) } };
     },
 
@@ -105,12 +105,12 @@ export function createInspectHandlers(deps: InspectHandlerDeps) {
            ORDER BY priority DESC, created_at
            LIMIT ?`,
         )
-        .all(params.name, query.limit ?? DEFAULT_PEEK_LIMIT) as Array<{
+        .all(params.name, query.limit ?? DEFAULT_PEEK_LIMIT) as {
         id: number;
         payload: string;
         priority: number | null;
         created_at: string | null;
-      }>;
+      }[];
       return {
         status: 200,
         body: {
@@ -125,9 +125,9 @@ export function createInspectHandlers(deps: InspectHandlerDeps) {
     },
 
     listNamespaces: () => {
-      const rows = db
-        .prepare('SELECT DISTINCT namespace FROM state')
-        .all() as Array<{ namespace: string }>;
+      const rows = db.prepare('SELECT DISTINCT namespace FROM state').all() as {
+        namespace: string;
+      }[];
       return {
         status: 200,
         body: { namespaces: rows.map((r) => r.namespace) },
@@ -139,7 +139,7 @@ export function createInspectHandlers(deps: InspectHandlerDeps) {
         .prepare(
           `SELECT key, value FROM state WHERE namespace = ? AND ${LIVE_STATE}`,
         )
-        .all(params.namespace) as Array<{ key: string; value: string | null }>;
+        .all(params.namespace) as { key: string; value: string | null }[];
       const state: Record<string, string | null> = {};
       for (const row of rows) state[row.key] = row.value;
       return { status: 200, body: withJsonPath(state, query.path) };
@@ -160,11 +160,11 @@ export function createInspectHandlers(deps: InspectHandlerDeps) {
            ORDER BY updated_at ${order}
            LIMIT ?`,
         )
-        .all(namespace, key, query.limit ?? DEFAULT_COLLECTION_LIMIT) as Array<{
+        .all(namespace, key, query.limit ?? DEFAULT_COLLECTION_LIMIT) as {
         item_key: string;
         value: string | null;
         updated_at: string | null;
-      }>;
+      }[];
       const mapped = items.map((item) => ({
         itemKey: item.item_key,
         value: item.value,

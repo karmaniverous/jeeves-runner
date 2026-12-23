@@ -31,9 +31,9 @@ afterEach(async () => {
 /** Column names of a table, in order. */
 const columnsOf = (table: string) =>
   (
-    testDb.db.prepare(`PRAGMA table_info(${table})`).all() as Array<{
+    testDb.db.prepare(`PRAGMA table_info(${table})`).all() as {
       name: string;
-    }>
+    }[]
   ).map((c) => c.name);
 
 describe('GET /openapi.json', () => {

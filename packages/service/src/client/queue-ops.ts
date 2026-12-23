@@ -126,7 +126,7 @@ export function createQueueOps(db: DatabaseSync): QueueOps {
              ORDER BY priority DESC, created_at 
              LIMIT ?`,
           )
-          .all(queue, count) as Array<{ id: number; payload: string }>;
+          .all(queue, count) as { id: number; payload: string }[];
 
         // Then UPDATE each one to claim it
         const updateStmt = db.prepare(

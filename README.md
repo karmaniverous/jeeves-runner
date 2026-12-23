@@ -472,19 +472,19 @@ jeeves-runner is one component of a four-part platform:
 ## Development
 
 ```bash
-npm install
-npx lefthook install
+npm install         # also installs the git hooks
 
-npm run lint        # ESLint + Prettier
-npm run test        # node --test (scripts/) + Vitest
-npm run knip        # Unused code detection
-npm run build       # Rollup (ESM + types + CLI)
-npm run typecheck   # TypeScript (noEmit)
+npm run verify      # every check: format, lint, types, unused code, tests, builds, docs
+npm run build       # Rollup (ESM + types + CLI) in every package
+npm run test        # Vitest in every package
+npm run docs        # TypeDoc site in docs/
 ```
+
+The tooling and its configs come from [`@karmaniverous/repo-tools`](https://github.com/karmaniverous/repo-tools), and CI from [`karmaniverous/ci`](https://github.com/karmaniverous/ci).
 
 ## Releasing
 
-Each package is released on its own with `npm run release` from its directory, in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Their `release-it` `before:init` hooks run `scripts/check-core-range.mjs` once per range (`--core ../sdk/package.json` for the SDK range), which stops the release before any bump if a range does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
+Each package is released on its own with `npm run release` from its directory (see [Releasing](https://github.com/karmaniverous/repo-tools#releasing) for the one-time token setup), in dependency order: **core first** (`packages/core`), then `packages/sdk`, then `packages/service`, then `packages/openclaw`. The SDK, service and plugin depend on `@karmaniverous/jeeves-runner-core` by range, and the service also depends on `@karmaniverous/jeeves-runner-sdk` by range. Before any bump, the release runs `repo-tools check-siblings`, which stops it if one of those ranges does not admit the workspace version. When core or the SDK gets a new version the range does not admit, raise the dependents' range (e.g. `^0.6.0`) after it is published, then release them.
 
 ## License
 

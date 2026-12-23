@@ -8,7 +8,7 @@ import { defineConfig, mergeConfig } from 'vitest/config';
 import base from './vitest.config.js';
 
 export default mergeConfig(
-  base,
+  await base,
   defineConfig({
     test: { include: ['src/test/wire/wireRecord.record.ts'] },
   }),

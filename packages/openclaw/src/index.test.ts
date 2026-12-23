@@ -176,8 +176,8 @@ describe('plugin register', () => {
   });
 
   it('falls back to console.warn when the host has no logger', () => {
-    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    register({ registerTool() {} });
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    register({ registerTool: () => undefined });
 
     expect(spy).toHaveBeenCalledTimes(1);
     spy.mockRestore();

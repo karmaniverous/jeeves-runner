@@ -78,7 +78,7 @@ export interface JobInput {
   /** Informational prerequisite text, or `null` (DD#76). */
   prerequisite: string | null;
   /** Fields the source specifies; only these are written on update. */
-  specified: ReadonlyArray<JobField | 'output_channel' | 'source_type'>;
+  specified: readonly (JobField | 'output_channel' | 'source_type')[];
 }
 
 /** Convert a job definition to the row and update set the sync writes. */
@@ -129,22 +129,22 @@ export interface FieldDiff {
 /** Detailed outcome of a sync. */
 export interface SyncDetails {
   /** Added jobs, with their informational prerequisite. */
-  added: Array<{ id: string; prerequisite: string | null }>;
+  added: { id: string; prerequisite: string | null }[];
   /** Updated jobs and their field diffs. */
-  updated: Array<{ id: string; diffs: FieldDiff[] }>;
+  updated: { id: string; diffs: FieldDiff[] }[];
   /** Ids of jobs whose stored values already match. */
   unchanged: string[];
   /** Jobs whose source `enabled` differs from the stored value. */
-  enabledDrift: Array<{
+  enabledDrift: {
     id: string;
     source: boolean;
     stored: boolean;
     reset: boolean;
-  }>;
+  }[];
   /** Schedules the sync reverted to the source schedule (DD#66). */
-  scheduleReverts: Array<{ id: string; from: string; to: string }>;
+  scheduleReverts: { id: string; from: string; to: string }[];
   /** Launcher jobs no longer listed by the source. */
-  orphans: Array<{ id: string; enabled: boolean; disabled: boolean }>;
+  orphans: { id: string; enabled: boolean; disabled: boolean }[];
 }
 
 /** Result of a sync operation. */

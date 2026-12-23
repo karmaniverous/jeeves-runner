@@ -133,7 +133,7 @@ describe('every change from 0.14.0-0 is an approved departure (DD#87)', () => {
     '%s meets its item',
     (name, departure) => {
       expect(departure).toBeDefined();
-      const d = departure as WireDeparture;
+      const d = departure!;
       INVARIANTS[d.item](before[name], after[name], d);
     },
   );

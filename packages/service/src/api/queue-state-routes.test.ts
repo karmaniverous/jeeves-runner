@@ -119,7 +119,7 @@ describe('Queue & State routes', () => {
     });
     expect(response.statusCode).toBe(200);
     const body = JSON.parse(response.body) as {
-      items: Array<{ id: number; payload: unknown; priority: number }>;
+      items: { id: number; payload: unknown; priority: number }[];
     };
     expect(body.items).toHaveLength(2);
     // Higher priority first
@@ -205,11 +205,11 @@ describe('Queue & State routes', () => {
     expect(response.statusCode).toBe(200);
     const body = JSON.parse(response.body) as {
       value: string | null;
-      items: Array<{
+      items: {
         itemKey: string;
         value: string | null;
         updatedAt: string;
-      }>;
+      }[];
       count: number;
     };
     expect(body.value).toBe('parent-value');

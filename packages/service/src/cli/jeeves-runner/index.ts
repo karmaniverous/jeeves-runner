@@ -138,12 +138,12 @@ const descriptor = createRunnerDescriptor({
         withDb(dbPath, (db) => {
           const rows = db
             .prepare('SELECT id, name, schedule, enabled FROM jobs')
-            .all() as Array<{
+            .all() as {
             id: string;
             name: string;
             schedule: string;
             enabled: number;
-          }>;
+          }[];
           if (rows.length === 0) {
             console.log('No jobs configured.');
           } else {

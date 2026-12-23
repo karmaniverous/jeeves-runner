@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 
 import { getLauncherPath } from '@karmaniverous/jeeves-runner-core';
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { entry, row, useScriptsSync } from '../../test-utils/scripts-sync.js';
 import { formatSyncReport } from './sync-jobs.js';

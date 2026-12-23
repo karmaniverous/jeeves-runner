@@ -42,8 +42,8 @@ describe('createConfigRootGate', () => {
 
   it('runs calls the predicate marks as not reading configRoot', async () => {
     const gate = createConfigRootGate({
-      logger: { warn() {} },
-      registerTool() {},
+      logger: { warn: () => undefined },
+      registerTool: () => undefined,
     });
     const tool = makeTool();
     const guarded = gate.guard(tool, (params) => params.action === 'install');
@@ -59,7 +59,10 @@ describe('createConfigRootGate', () => {
 
   it('blocks guarded tools until configRoot resolves, then runs them', async () => {
     const warn = vi.fn();
-    const gate = createConfigRootGate({ logger: { warn }, registerTool() {} });
+    const gate = createConfigRootGate({
+      logger: { warn },
+      registerTool: () => undefined,
+    });
     const tool = makeTool();
     const guarded = gate.guard(tool);
 
@@ -82,7 +85,7 @@ describe('createConfigRootGate', () => {
       config: {
         plugins: { entries: { [PLUGIN_ID]: { config: { configRoot: '/a' } } } },
       },
-      registerTool() {},
+      registerTool: () => undefined,
     };
     const gate = createConfigRootGate(api);
 
@@ -101,7 +104,7 @@ describe('createConfigRootGate', () => {
         plugins: { entries: { [PLUGIN_ID]: { config: { configRoot: '/a' } } } },
       },
       resolvePath: (input: string) => join('/plugin-root', input),
-      registerTool() {},
+      registerTool: () => undefined,
     };
 
     createConfigRootGate(api);
@@ -115,7 +118,7 @@ describe('createConfigRootGate', () => {
         agents: { defaults: { workspace: '/configured/workspace' } },
         plugins: { entries: { [PLUGIN_ID]: { config: { configRoot: '/a' } } } },
       },
-      registerTool() {},
+      registerTool: () => undefined,
     };
 
     createConfigRootGate(api);

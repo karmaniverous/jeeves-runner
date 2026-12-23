@@ -93,7 +93,7 @@ export type JobField =
  * job source that uses manifest key names (jeeves-scripts manifests and the
  * legacy JSON job files).
  */
-export const OPTIONAL_JOB_KEYS: ReadonlyArray<readonly [string, JobField]> = [
+export const OPTIONAL_JOB_KEYS: readonly (readonly [string, JobField])[] = [
   ['type', 'type'],
   ['description', 'description'],
   ['timeout_seconds', 'timeout_ms'],

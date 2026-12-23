@@ -150,10 +150,10 @@ describe('CLI', () => {
     expect(result).toContain("Job 'test-job' added");
 
     // Verify job was added
-    const jobs = testDb.db.prepare('SELECT id, name FROM jobs').all() as Array<{
+    const jobs = testDb.db.prepare('SELECT id, name FROM jobs').all() as {
       id: string;
       name: string;
-    }>;
+    }[];
     expect(jobs).toHaveLength(1);
     expect(jobs[0]?.id).toBe('test-job');
   });

@@ -51,9 +51,9 @@ describe('runSyncCommand', () => {
   /** Ids of registered jobs. */
   const jobIds = () =>
     (
-      testDb.db.prepare('SELECT id FROM jobs ORDER BY id').all() as Array<{
+      testDb.db.prepare('SELECT id FROM jobs ORDER BY id').all() as {
         id: string;
-      }>
+      }[]
     ).map((r) => r.id);
 
   /** Run with an in-memory list for whichever scripts dir is selected. */

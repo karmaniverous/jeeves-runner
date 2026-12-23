@@ -74,14 +74,12 @@ describe('sync-jobs command', () => {
     expect(result).toContain('0 updated');
     expect(result).toContain('0 skipped');
 
-    const rows = testDb.db
-      .prepare('SELECT * FROM jobs ORDER BY id')
-      .all() as Array<{
+    const rows = testDb.db.prepare('SELECT * FROM jobs ORDER BY id').all() as {
       id: string;
       name: string;
       enabled: number;
       timeout_ms: number | null;
-    }>;
+    }[];
     expect(rows).toHaveLength(2);
     expect(rows[0]?.id).toBe('sync-test-1');
     expect(rows[0]?.enabled).toBe(1);

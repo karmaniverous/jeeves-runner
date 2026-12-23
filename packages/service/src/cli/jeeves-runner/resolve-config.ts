@@ -85,7 +85,7 @@ export function resolveRoots(
     WORKSPACE_CONFIG_DEFAULTS.core;
   const seed = resolveConfigValue<string>(
     opts.workspace,
-    env['JEEVES_WORKSPACE'],
+    env.JEEVES_WORKSPACE,
     undefined,
     defaultWorkspace,
   );
@@ -93,13 +93,13 @@ export function resolveRoots(
   return {
     workspace: resolveConfigValue<string>(
       opts.workspace,
-      env['JEEVES_WORKSPACE'],
+      env.JEEVES_WORKSPACE,
       file?.core?.workspace,
       defaultWorkspace,
     ),
     configRoot: resolveConfigValue<string>(
       opts.configRoot,
-      env['JEEVES_CONFIG_ROOT'],
+      env.JEEVES_CONFIG_ROOT,
       file?.core?.configRoot,
       defaultConfigRoot,
     ),

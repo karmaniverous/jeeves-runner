@@ -7,8 +7,6 @@
 
 import { createClient, type RunnerClient } from './client.js';
 
-export type { RunnerClient };
-
 /**
  * Create a runner client using the standard database path.
  * Honors `JR_DB_PATH` env var (set automatically by the executor).

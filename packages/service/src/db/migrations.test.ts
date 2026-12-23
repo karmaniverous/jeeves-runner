@@ -42,9 +42,9 @@ describe('Migrations', () => {
 
   it('migration 006 adds env and args columns', () => {
     // After runMigrations, check columns exist
-    const columns = testDb.db
-      .prepare("PRAGMA table_info('jobs')")
-      .all() as Array<{ name: string }>;
+    const columns = testDb.db.prepare("PRAGMA table_info('jobs')").all() as {
+      name: string;
+    }[];
     const columnNames = columns.map((c) => c.name);
     expect(columnNames).toContain('env');
     expect(columnNames).toContain('args');

@@ -1,6 +1,6 @@
 /**
  * @module packaging.test
- * What the SDK ships and pulls in (DD#90, DD#95): runtime dependencies are exactly jeeves (a caret range on a minor, #145) and runner-core, sources import only jeeves' catalog sub-path, never Fastify or zod-openapi, and the release config matches the other packages.
+ * What the SDK ships and pulls in (DD#90, DD#95): runtime dependencies are exactly jeeves (a caret range on a minor, #145) and runner-core, sources import only jeeves' catalog sub-path, never Fastify or zod-openapi.
  */
 
 import { readdirSync, readFileSync } from 'node:fs';
@@ -13,11 +13,6 @@ interface Pkg {
   engines: { node: string };
   dependencies: Record<string, string>;
   files: string[];
-  'release-it': {
-    git: { tagName: string };
-    github: { releaseName: string; releaseNotes: string };
-    hooks: Record<string, string[]>;
-  };
 }
 
 const read = (path: string) =>
@@ -60,19 +55,5 @@ describe('packaging', () => {
   it('ships dist only, for Node 24.22.2 or later', () => {
     expect(pkg.files).toEqual(['dist']);
     expect(pkg.engines.node).toBe('>=24.22.2');
-  });
-
-  it('releases as sdk/<version> with the core-range guard', () => {
-    const release = pkg['release-it'];
-    expect(release.git.tagName).toBe('sdk/${version}');
-    expect(release.github.releaseName).toBe(
-      "${name.split('/').pop()}@${version}",
-    );
-    expect(release.github.releaseNotes).toBe(
-      'npx git-cliff --tag sdk/${version} --unreleased --strip header',
-    );
-    expect(release.hooks['before:init']).toEqual([
-      'node ../../scripts/check-core-range.mjs',
-    ]);
   });
 });

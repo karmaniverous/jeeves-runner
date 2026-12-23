@@ -187,7 +187,7 @@ export function createCollectionOps(db: DatabaseSync): CollectionOps {
         .prepare(
           `SELECT item_key FROM state_items WHERE namespace = ? AND key = ? ORDER BY updated_at ${order}${limitClause}`,
         )
-        .all(namespace, key) as Array<{ item_key: string }>;
+        .all(namespace, key) as { item_key: string }[];
       return rows.map((r) => r.item_key);
     },
   };
