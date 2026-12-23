@@ -82,7 +82,7 @@ describe('Runner', () => {
 
     // Verify server is stopped (connection should be refused)
     await expect(fetch('http://127.0.0.1:18783/status')).rejects.toThrow();
-  }, 20000);
+  });
 
   it('should use getBindAddress when available', async () => {
     mockBindAddress = '127.0.0.1';
@@ -102,5 +102,5 @@ describe('Runner', () => {
     expect(response.status).toBe(200);
 
     await runner.stop();
-  }, 20000);
+  });
 });

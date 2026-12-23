@@ -16,7 +16,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { TestDb } from '../../test-utils/db.js';
 import { createTestDb } from '../../test-utils/db.js';
@@ -48,7 +48,6 @@ function runCli(args: string, extraEnv: Record<string, string> = {}) {
 }
 
 describe('CLI config resolution (#122)', () => {
-  vi.setConfig({ testTimeout: 15000 });
   let testDb: TestDb;
 
   beforeEach(() => {
@@ -109,7 +108,6 @@ describe('CLI config resolution (#122)', () => {
 });
 
 describe('CLI', () => {
-  vi.setConfig({ testTimeout: 15000 });
   let testDb: TestDb;
   let configPath: string;
 
@@ -185,7 +183,7 @@ describe('CLI', () => {
     }).toThrow();
   });
 
-  it('should list jobs after adding one', { timeout: 15000 }, () => {
+  it('should list jobs after adding one', () => {
     execSync(
       `${CLI} add-job --config "${configPath}" --id test-job --name "Test Job" --schedule "0 0 * * *" --script "echo test"`,
       { stdio: 'pipe' },
@@ -204,8 +202,6 @@ describe('CLI', () => {
 const execAsync = promisify(exec);
 
 describe('trigger command', () => {
-  vi.setConfig({ testTimeout: 15000 });
-
   /** A run result as `POST /jobs/:id/run` sends it. */
   const RUN_RESULT = {
     result: {
@@ -263,7 +259,6 @@ describe('trigger command', () => {
           : `${CLI} trigger --id "${id}"`,
         {
           encoding: 'utf-8',
-          timeout: 10000,
           env: cliEnv(via === 'env' ? { JEEVES_CONFIG_ROOT: configRoot } : {}),
         },
       );
@@ -283,19 +278,19 @@ describe('trigger command', () => {
     expect(method).toBe('POST');
     expect(path).toBe('/jobs/my-job/run');
     expect(JSON.parse(stdout)).toEqual(RUN_RESULT);
-  }, 15000);
+  });
 
   it('resolves configRoot from JEEVES_CONFIG_ROOT when the flag is absent (#122)', async () => {
     const { path } = await triggerAgainst(200, RUN_RESULT, 'env');
 
     expect(path).toBe('/jobs/my-job/run');
-  }, 15000);
+  });
 
   it('URL-encodes the job id (DD#92)', async () => {
     const { path } = await triggerAgainst(200, RUN_RESULT, 'flag', 'team/a b');
 
     expect(path).toBe('/jobs/team%2Fa%20b/run');
-  }, 15000);
+  });
 
   it('reports a non-JSON 2xx as an invalid response, not "not reachable"', async () => {
     await expect(triggerAgainst(200, 'not json')).rejects.toMatchObject({
@@ -304,7 +299,7 @@ describe('trigger command', () => {
         'Trigger failed: triggerJob returned a response that is not JSON',
       ) as unknown,
     });
-  }, 15000);
+  });
 
   it("exits non-zero and reports the status and the body's message when the runner refuses (#118, DD#96)", async () => {
     await expect(
@@ -320,7 +315,7 @@ describe('trigger command', () => {
         'Trigger failed (HTTP 409): Max concurrency reached; retry when a running job finishes.',
       ) as unknown,
     });
-  }, 15000);
+  });
 
   it('reports the status for a non-JSON error body, not "not reachable" (#118)', async () => {
     await expect(triggerAgainst(502, 'Bad Gateway')).rejects.toMatchObject({
@@ -329,12 +324,10 @@ describe('trigger command', () => {
         'Trigger failed (HTTP 502): Bad Gateway',
       ) as unknown,
     });
-  }, 15000);
+  });
 });
 
 describe('standard commands use RUNNER_CATALOG', () => {
-  vi.setConfig({ testTimeout: 15000 });
-
   /** Run a standard command against a mock runner on a free port. */
   async function runAgainst(
     command: string,
@@ -357,7 +350,7 @@ describe('standard commands use RUNNER_CATALOG', () => {
       }>((resolve) => {
         exec(
           `${CLI} ${command} --port ${port}`,
-          { encoding: 'utf-8', timeout: 10000, env: cliEnv() },
+          { encoding: 'utf-8', env: cliEnv() },
           (error, stdout, stderr) => {
             resolve({ failed: error !== null, stdout, stderr });
           },
