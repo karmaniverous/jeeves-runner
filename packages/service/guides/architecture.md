@@ -161,7 +161,7 @@ Queue-level metadata including deduplication and retention configuration.
 | `description` | TEXT | Queue description |
 | `dedup_expr` | TEXT | JSONPath expression for dedup key extraction |
 | `dedup_scope` | TEXT | `pending` (pending/processing only) or `all` (includes done) |
-| `max_attempts` | INTEGER | Maximum retry attempts (default 1) |
+| `max_attempts` | INTEGER | Maximum attempts, the first included (default 1: no retry) |
 | `retention_days` | INTEGER | Days to retain completed items (default 7) |
 | `created_at` | TEXT | Creation timestamp |
 

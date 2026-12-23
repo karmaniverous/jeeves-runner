@@ -48,7 +48,10 @@ export type RunnerEntryName = RunnerCatalog['entries'][number]['name'];
 /** The catalog entry named `N`. */
 export type RunnerEntry<N extends RunnerEntryName> = Extract<
   RunnerCatalog['entries'][number],
-  { name: N }
+  {
+    /** What picks the entry: no two entries share a name. */
+    name: N;
+  }
 >;
 
 /** Request input of entry `N` (params, query and body fields, flat). */
