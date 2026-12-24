@@ -2,22 +2,62 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.18.0] - 2026-12-24
+
+### 🐛 Bug Fixes
+
+- *(service)* Expire state values when their ttl passes
+- *(service)* Read the database's own UTC times as UTC
+- *(service)* Clear an expired value whose key has collection items
+- *(service)* Clear only expired values whose key has items
+
+### 📚 Documentation
+
+- Say what every public property means
+- Correct comments and tables found in review
+- Say what cleanup does with an expired key that has items
+- *(service)* Say which keys wait for the next cleanup
+
+### 🧪 Testing
+
+- *(service)* Don't wait for the disk in test databases
+- *(service)* Leave the test limits to repo-tools
+- *(service)* Give the gateway and session tests room under load
+- *(service)* Don't wait for the disk in any test database
+
+### ⚙️ Chores
+
+- Take the tooling and CI from repo-tools and karmaniverous/ci
+- Take repo-tools 0.3.0 and require core and the SDK in releases
+
+### 📦 Dependencies
+
+- *(deps)* Take jeeves 0.18.0
+- *(deps)* Take repo-tools 0.4.1
+- *(deps)* Take @karmaniverous/jeeves-runner-core 0.10.0, @karmaniverous/jeeves-runner-sdk 0.4.0
+
 ## [0.17.0] - 2026-12-21
 
+### 📦 Dependencies
+
+- *(deps)* Update dependencies within peer constraints; jeeves 0.17.2
+
 ### 💼 Other
 
 - Updated core
 - Updated sdk
+
 ## [0.16.0] - 2026-12-14
 
+### 📦 Dependencies
+
+- *(deps)* Update dependencies within peer constraints; jeeves 0.17.0
+
 ### 💼 Other
 
 - Updated core
 - Updated sdk
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.16.0
 ## [0.15.0] - 2026-12-08
 
 ### 🚀 Features
@@ -52,35 +92,11 @@ runner_enable -> runner_enable_job, runner_disable -> runner_disable_job.
 
 
 
-### 💼 Other
+### 🐛 Bug Fixes
 
-- [JEEVES-0] fix: redact secrets from the config API; jeeves ^0.14.0 and dependency updates
+- Redact secrets from the config API; jeeves ^0.14.0 and dependency updates
 
-- Depend on @karmaniverous/jeeves ^0.14.0 (caret on a minor) in all four
-  packages, not an exact pin; the SDK packaging test asserts the caret
-  form (#145).
-- GET /config (whole or by JSONPath) and POST /config/apply return
-  gatewayApiKey as [REDACTED], and an apply that writes the marker back
-  is refused (400 JEEVES_CONFIG_REDACTED_WRITE), using jeeves' redact
-  option on the config handlers. Secret paths are RUNNER_SECRET_PATHS in
-  core (#140). Operators who ran runner_config or GET /config before this
-  release should rotate the gateway token.
-- The service CLI's standard commands take RUNNER_CATALOG
-  (createServiceCli(descriptor, { catalog })).
-- Skill: launcher schedule changes go through jeeves-scripts config set,
-  not jeeves-scripts.json (#143).
-- ncu --peer patch/minor updates (TypeScript 7 held: typedoc and
-  typescript-eslint peer typescript <6.1); a test tuple typed for
-  typescript-eslint's new no-unsafe-class-instance-assignment rule.
-- core gets the tsdoc.json the other packages have, so linting from its
-  directory is warning-free.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
-- Update core
-- Updated sdk
-
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - *(openclaw)* Descriptor in its own module; docs and CLI tests for the catalog tools (review passes)
 
@@ -110,29 +126,12 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 
 - *(service)* Assertions in the redaction tests' bodies (vitest/expect-expect)
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.15.0
-## [0.14.0] - 2026-11-12
-
 ### 💼 Other
 
-- Updated core
+- Update core
 - Updated sdk
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.14.0
-## [0.14.0-2] - 2026-11-12
-
-### 🐛 Bug Fixes
-
-- *(service)* Alert on_failure when a run's execution throws (#137)
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.14.0-2
-## [0.14.0-1] - 2026-11-12
+## [0.14.0] - 2026-11-12
 
 ### 🚀 Features
 
@@ -164,44 +163,15 @@ Every error body is now Fastify's standard body. Branch on `code`. What HTTP cli
 
 ### 🐛 Bug Fixes
 
-- Address review - REAL-valued row columns, typed JR_RESULT, more wire scenarios, OpenAPI rebuild on bump (#127)
-- Address review of the error contract (#136)
-
-### 💼 Other
-
-- Updated dependencies
-- Updated core
-- Updated sdk
-
-### 📚 Documentation
-
-- Catalog, OpenAPI, SDK and trigger behaviour across READMEs, guides and the skill (#127)
-
-### 🧪 Testing
-
-- Record the 0.14.0-0 wire baseline for every route and outcome (#127)
-- *(openclaw)* Record the 0.12.0-0 tool baseline (#127)
-- Close coverage gaps; share the error-body wording via errorBodyText (#127)
-
-### ⚙️ Miscellaneous Tasks
-
-- Take @karmaniverous/jeeves 0.9.2 (exact) and fix stale script-helper docs (#127)
-- Take @karmaniverous/jeeves 0.11.0 (exact) in every package (#136)
-- Release @karmaniverous/jeeves-runner v0.14.0-1
-## [0.14.0-0] - 2026-11-09
-
-### 🐛 Bug Fixes
-
 - Open dequeue and applyPlan transactions with BEGIN IMMEDIATE (#126)
 - *(gateway)* Parse /tools/invoke results by their real shape with Zod (#125)
 - *(cli)* Find the standard runner config or refuse, print config and DB paths; read-only sync-jobs --dry-run (#122, #123)
 - *(queue)* Parse dequeued payloads before COMMIT; same-thread queue-ops tests
+- Address review - REAL-valued row columns, typed JR_RESULT, more wire scenarios, OpenAPI rebuild on bump (#127)
+- Address review of the error contract (#136)
+- *(service)* Alert on_failure when a run's execution throws (#137)
 
-### 💼 Other
-
-- Updated core
-
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - *(db)* Share the busy_timeout pragma; dry-run tests on a path with space, # and % (#123)
 
@@ -209,239 +179,171 @@ Every error body is now Fastify's standard body. Branch on `code`. What HTTP cli
 
 - CLI config resolution, path header and read-only dry run (#122, #123)
 - Warn that a relative dbPath resolves against the working directory (#122)
+- Catalog, OpenAPI, SDK and trigger behaviour across READMEs, guides and the skill (#127)
 
 ### 🧪 Testing
 
 - *(cli)* Cover default stderr/stdout routing and the sync-jobs action exit (#122)
+- Record the 0.14.0-0 wire baseline for every route and outcome (#127)
+- *(openclaw)* Record the 0.12.0-0 tool baseline (#127)
+- Close coverage gaps; share the error-body wording via errorBodyText (#127)
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Require Node >=24.22.2 in every package, CI on Node 24 only (#132)
-- Release @karmaniverous/jeeves-runner v0.14.0-0
+- *(release)* Check the dependents' core range before releasing (#124)
+- Take @karmaniverous/jeeves 0.9.2 (exact) and fix stale script-helper docs (#127)
+- Take @karmaniverous/jeeves 0.11.0 (exact) in every package (#136)
+
+### 💼 Other
+
+- Updated core
+- Updated dependencies
+- Updated core
+- Updated sdk
+- Updated core
+- Updated sdk
+
 ## [0.13.0] - 2026-10-14
 
 ### 🐛 Bug Fixes
 
 - *(release)* GitHub release notes and changelog use the new version tag
+- No default launcher timeout, trigger status codes, release notes
+- Address PR #121 review
+
+### 📦 Dependencies
+
+- *(deps)* Jeeves 0.7.0 and dependency updates
 
 ### 💼 Other
 
-- [JEEVES-0] chore(deps): jeeves 0.7.0 and dependency updates
-
-- @karmaniverous/jeeves 0.6.0 -> 0.7.0 (exact) in core, service, openclaw
-- all other dependencies to latest within peer constraints; typescript
-  held at ^6.0.3 (typescript-eslint 8.71.2 peers typescript <6.1.0);
-  happy-dom 20 -> 21
-- plugin tests: fetchJson now passes its default timeout signal (jeeves#119)
-- [JEEVES-0] fix: no default launcher timeout, trigger status codes, release notes
-
-- core: a manifest without timeout_seconds means no timeout; remove
-  DEFAULT_LAUNCHER_TIMEOUT_MS (#119)
-- service: typed scheduler errors; POST /jobs/:id/run returns 404/409/500;
-  CLI trigger exits 1 on a non-OK response (#118)
-- openclaw: runner_trigger uses a 30-minute client timeout (jeeves 0.7.0
-  fetchJson defaults to 2 minutes; the route waits for the job)
-- release-it: releaseNotes use git-cliff --unreleased
-  (karmaniverous/npm-package-template-ts#30)
-
-Closes #118
-Closes #119
-- [JEEVES-0] fix: address PR #121 review
-
-- CLI trigger reads the body as text so a non-JSON error still reports
-  the HTTP status (adds 502 test)
-- docs: no-timeout applies to script jobs; session jobs keep the
-  5-minute session default
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.13.0
 ## [0.12.0] - 2026-10-13
 
-### 💼 Other
+### 🚀 Features
 
-- [116] feat: sync-jobs from jeeves-scripts list --json; shared manifest mapping in runner-core
+- Sync-jobs from jeeves-scripts list --json; shared manifest mapping in runner-core
+- [**breaking**] Remove init-scripts command
 
-- core: pure manifestEntryToJob mapping, list --json schemas, launcher path
-  normalisation (DD#61, DD#62, DD#70); scriptsDir config, jobsDir deprecated (DD#64)
-- core: update schema built from a defaults-free base so omitted fields stay
-  unchanged on PATCH (#114, DD#75)
-- service: sync-jobs --scripts-dir/--dry-run/--reset-enabled/--prune; enabled set
-  on insert only with drift report (#103, DD#65); manifest schedule applied and
-  reverts reported (DD#66); prerequisite informational and printed on add (DD#76);
-  orphans disabled only with --prune, never deleted (DD#69); fatal list failures
-  write nothing (DD#63); single transaction
-
-Refs #116, #103, #114
-- [116] fix: compare path scripts after normalisation so equivalent launcher paths are not rewritten (DD#70)
-- [116] fix: pass the release tag to git-cliff so releases are not filed under [unreleased]
-
-Refs #115
-- [116] fix: record and alert scheduled runs skipped at maxConcurrency (no retry)
-
-A scheduled fire that hits maxConcurrency now writes a runs row
-(status skipped, error 'max_concurrency: n/max running (...)') and alerts the
-job's on_failure, falling back to notifications.defaultOnFailure. Retry is
-deferred (DD#73).
-
-Refs #113
-- [116] feat!: remove init-scripts command
-
-BREAKING CHANGE: jeeves-runner init-scripts is removed (no stub). New script
+jeeves-runner init-scripts is removed (no stub). New script
 projects use npx @karmaniverous/jeeves-scripts-core init.
 
-Refs #116
-- [116] docs: sync-jobs from jeeves-scripts, scriptsDir/jobsDir, maxConcurrency skips, launcher schedule-revert warnings
 
-Refs #116, #113
-- [116] feat: 10s default timeout for launcher jobs; review fixes
+- 10s default timeout for launcher jobs; review fixes
+- DefaultOnFailure/defaultOnSuccess as per-job fallbacks; SOLID/DRY pass
 
-- core: DEFAULT_LAUNCHER_TIMEOUT_MS (10s) for manifests without
-  timeout_seconds, applied on insert only (DD#71)
-- docs: stop recommending a tsx runners entry; generic runners example;
-  document the 10s default
-- tests: exact --dry-run report output; list --json timeout is fatal;
-  default timeout on insert only
+### 🐛 Bug Fixes
 
-Refs #116
-- [116] feat: defaultOnFailure/defaultOnSuccess as per-job fallbacks; SOLID/DRY pass
+- Compare path scripts after normalisation so equivalent launcher paths are not rewritten (DD#70)
+- Pass the release tag to git-cliff so releases are not filed under [unreleased]
+- Record and alert scheduled runs skipped at maxConcurrency (no retry)
+- Address Copilot review on #117
 
-- scheduler: one resolveChannels helper; job result alerts and #113 skip
-  alerts fall back to notifications.defaultOnFailure/defaultOnSuccess (DD#77)
-- core: mapping reports the fields a manifest specifies (JobField,
-  OPTIONAL_JOB_KEYS, specifiedJobFields) so every consumer gets
-  omitted-means-unchanged
-- service: one toDesiredJob row builder for both sync sources; recordSkip and
-  errorMessage helpers; runSyncCommand returns an exit code (testable)
-- tests: in-process sync-command suite incl. real-launcher end to end;
-  deterministic #113 tests; channel fallback; legacy validation and I/O
-  errors; transaction rollback; report labels; CLI flag wiring end to end
-  (replaces --help string test)
-- docs: fallback semantics in README, configuration guide and skill
+### 📚 Documentation
 
-Refs #116
-- [116] fix: address Copilot review on #117
+- Sync-jobs from jeeves-scripts, scriptsDir/jobsDir, maxConcurrency skips, launcher schedule-revert warnings
 
-- sync: orphan detection uses every manifested id, so an entry skipped for
-  an invalid schedule is never pruned
-- core: explicit timeout_seconds: null means no timeout; only an absent key
-  gets the 10s default
-- legacy sync: unreadable jobs dir counts as a skip
-- scheduler: failure alerts (#113 skip and startup) catch and log
-  notifier errors; alert helpers moved to scheduler/alerts.ts
-- tests: typed output mock; split oversized test files (sync-scripts,
-  sync-orphans, run-scripts-list, sync-jobs.cli, job-routes.fields) with
-  a shared scripts-sync harness; regression tests for each fix
+### ⚙️ Chores
 
-Refs #116, #113
-- [116] chore(release): name GitHub releases <package>@<version>
+- *(release)* Name GitHub releases <package>@<version>
 
-Refs #116
+### 💼 Other
+
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.12.0
 ## [0.11.0] - 2026-09-29
 
+### 🚀 Features
+
+- Move core and service to @karmaniverous/jeeves 0.6.0-4; drop v0.x TOOLS.md descriptor fields
+
+### 🐛 Bug Fixes
+
+- *(release)* Use --github.preRelease for release-it 21
+- *(service)* Write config apply to the --config file, not relative to cwd (#109)
+- Tests and typecheck read source, not dist
+- *(release)* Update root package-lock in after:bump hook
+
+### 🔨 Refactoring
+
+- *(service)* Drop node:sqlite shim in favour of @types/node (#111)
+
+### 🎨 Styling
+
+- Apply prettier 3.9 formatting to service sources
+
+### ⚙️ Chores
+
+- *(knip)* Remove unused zod dependency from packages/service
+- *(prettier)* Format docs/config files; ignore generated CHANGELOG.md
+- Remove stan support
+
+### 📦 Dependencies
+
+- *(deps)* Ncu -u --peer across all packages (reject @karmaniverous/jeeves)
+- *(deps)* Pin @karmaniverous/jeeves 0.6.0-6
+- *(deps)* Runner-core ^0.2.2-0 for single core copy; engines node >=22.13 (#108, #110)
+- *(deps)* Pin @karmaniverous/jeeves 0.6.0-7
+- *(deps)* Pin @karmaniverous/jeeves 0.6.0-8
+- *(deps)* Pin @karmaniverous/jeeves 0.6.0-9
+
 ### 💼 Other
 
-- [104] chore: remove stan support
-- [104] updated jeeves
+- Updated core
+- Updated core
+- Updated jeeves
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.11.0
-## [0.11.0-2] - 2026-09-28
-
-### 💼 Other
-
-- [104] chore(deps): pin @karmaniverous/jeeves 0.6.0-9
-- [104] updated core
-- [104] chore: release @karmaniverous/jeeves-runner v0.11.0-2
-## [0.11.0-1] - 2026-09-27
-
-### 💼 Other
-
-- [104] fix: tests and typecheck read source, not dist
-
-Service and openclaw vitest configs alias, and tsconfigs path-map,
-@karmaniverous/jeeves-runner-core to packages/core/src, so typecheck and
-tests pass on a clean checkout with no dist/. The rollup TS and dts
-plugins override paths so the build still types against built core and
-keeps it external. CLI tests run the CLI from source via tsx, and the
-service test script no longer builds first.
-
-Closes #112
-- [104] fix(release): update root package-lock in after:bump hook
-- [104] chore(deps): pin @karmaniverous/jeeves 0.6.0-8
-- [104] updated core
-- [104] chore: release @karmaniverous/jeeves-runner v0.11.0-1
-## [0.11.0-0] - 2026-09-27
-
-### 💼 Other
-
-- [104] chore(deps): ncu -u --peer across all packages (reject @karmaniverous/jeeves)
-- [104] style: apply prettier 3.9 formatting to service sources
-- [104] chore(knip): remove unused zod dependency from packages/service
-- [104] chore(prettier): format docs/config files; ignore generated CHANGELOG.md
-- [104] feat: move core and service to @karmaniverous/jeeves 0.6.0-4; drop v0.x TOOLS.md descriptor fields
-- [104] chore(deps): pin @karmaniverous/jeeves 0.6.0-6
-- [104] fix(release): use --github.preRelease for release-it 21
-- [104] fix(service): write config apply to the --config file, not relative to cwd (#109)
-- [104] refactor(service): drop node:sqlite shim in favour of @types/node (#111)
-- [104] fix(deps): runner-core ^0.2.2-0 for single core copy; engines node >=22.13 (#108, #110)
-- [104] chore(deps): pin @karmaniverous/jeeves 0.6.0-7
-- [104] chore: release @karmaniverous/jeeves-runner v0.11.0-0
 ## [0.10.1] - 2026-07-15
 
+### 🐛 Bug Fixes
+
+- Complete 0.10.1 spec gaps (#93, #95, #97)
+
 ### 💼 Other
 
-- [93-95] fix: complete 0.10.1 spec gaps (#93, #95, #97)
-
-- Remove timeout from DispatchOptions, dispatchSession, runDispatcher (#93)
-- Add script-vs-session env/args scheduler test (#95)
-- Sync openclaw.plugin.json version to 0.8.0 (#97)
-- Add release-it after:bump hook to auto-sync manifest version
-- Fix stale JSDoc on ExecutionOptions.jobEnv
-- DRY: extract skip() helper in syncJobs
-- Add reconcile-loop prevention tests for never-firing schedules
-- Remove redundant weak migration version test
-- Sync docs: remove timeout from script-helpers.md, add runners/outputChannel
-- Sync docs: add Endpoint/HttpMethod to core README exports
-- Sync docs: fix runs/queues/queue_items table schemas in architecture.md
-- Sync docs: add queue/state endpoint sections to api-reference.md
-- Sync docs: update job response examples with env/args/output_channel fields
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.10.1
 ## [0.10.0] - 2026-07-15
 
+### 🚀 Features
+
+- Flat RRStack defense, env precedence fix, 0.10.0 tests (#92, #95) (#99) ([#99](https://github.com/karmaniverous/jeeves-runner/pull/99))
+
+### 🐛 Bug Fixes
+
+- SOLID/DRY review -- contract types, error handling, test utils (#94, #92)
+- Prevent reconcile retry loop for never-firing schedules
+
+### 📚 Documentation
+
+- Sync guides, README, and plugin manifest with 0.10.1 changes
+
+### 🧪 Testing
+
+- Replace trivial tests, add cron-registry + sync-jobs coverage
+
 ### 💼 Other
 
-- [92-95] feat: flat RRStack defense, env precedence fix, 0.10.0 tests (#92, #95) (#99)
-
-Co-authored-by: jgs-jeeves <jgs-jeeves@users.noreply.github.com> ([#99](https://github.com/karmaniverous/jeeves-runner/pull/99))
-- [91-96] fix: SOLID/DRY review -- contract types, error handling, test utils (#94, #92)
-- [91-96] test: replace trivial tests, add cron-registry + sync-jobs coverage
-- [91-96] docs: sync guides, README, and plugin manifest with 0.10.1 changes
-- [91-96] fix: prevent reconcile retry loop for never-firing schedules
-
-Store schedule string for failed registrations so reconcile only
-retries when the schedule actually changes. Clean up schedule strings
-for disabled/deleted never-firing jobs.
-
-Resolves copilot review comment on PR #100.
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.10.0
 ## [0.9.17] - 2026-06-13
+
+### 🚀 Features
+
+- Wire catalog derivation end-to-end
+
+### 🐛 Bug Fixes
+
+- [89] fix: guard JSON.parse for job env/args with try/catch
+
+Malformed JSON in the env or args DB columns would crash the scheduler.
+Wrap parsing in try/catch with a warn-level log. Job proceeds without
+the malformed env/args rather than failing to start.
+
+Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 ### 💼 Other
 
@@ -461,25 +363,6 @@ Per-job arguments (#89):
 - cron-registry.ts: add env/args/output_channel to JobRow type
 
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-- [77] feat: wire catalog derivation end-to-end
-
-Plugin:
-- Add @karmaniverous/jeeves-runner-core dependency
-- Add catalogTool() helper that derives method, description from RUNNER_ENDPOINTS
-- Refactor all 16 custom tools (runnerTools, inspectionTools, managementTools) to use catalogTool()
-- Fix test mock to include DEFAULT_BIND_ADDRESS for core import chain
-
-Service:
-- routes.ts: reference getEndpoint() for /status and /jobs paths
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-- [77] [89] fix: guard JSON.parse for job env/args with try/catch
-
-Malformed JSON in the env or args DB columns would crash the scheduler.
-Wrap parsing in try/catch with a warn-level log. Job proceeds without
-the malformed env/args rather than failing to start.
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - [77][89] test: add coverage for jobEnv, jobArgs, output_channel; remove trivial test
 
 New tests:
@@ -494,36 +377,26 @@ Removed:
 Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.17
 ## [0.9.16] - 2026-06-11
 
 ### 💼 Other
 
 - Updated deps
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.16
 ## [0.9.15] - 2026-05-31
+
+### 🚀 Features
+
+- Add jobsDir config field and sync-jobs command (#87)
+
+### 🐛 Bug Fixes
+
+- Use UPSERT, guard inline scripts, validate field types (review feedback)
 
 ### 💼 Other
 
-- [87] feat: add jobsDir config field and sync-jobs command (#87)
-
-Add optional jobsDir field to runnerConfigSchema for specifying job
-definition file locations. Add sync-jobs CLI command that reads JSON
-files from the jobs directory and upserts job definitions into the
-SQLite database with schedule validation.
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-- [87] fix: use UPSERT, guard inline scripts, validate field types (review feedback)
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.15
 ## [0.9.14] - 2026-05-30
 
 ### 🐛 Bug Fixes
@@ -534,69 +407,39 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.14
 ## [0.9.13] - 2026-05-29
 
-### 💼 Other
+### ⚙️ Chores
 
-- [81] chore: update dependencies
+- Update dependencies
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.13
 ## [0.9.12] - 2026-05-18
 
+### 🚀 Features
+
+- Config harmonization (gatewayUrl, gatewayApiKey, logging) #81
+
+### 🐛 Bug Fixes
+
+- Update stale error message and add combined migration test
+
 ### 💼 Other
 
-- [81] feat: config harmonization (gatewayUrl, gatewayApiKey, logging) #81
-
-Replace nested gateway.url/gateway.tokenPath with flat gatewayUrl/gatewayApiKey.
-Replace log.level/log.file with logging.level/logging.file.
-Add backward-compat preprocess transform for old config shape.
-gatewayApiKey is a direct string value (no more file indirection via tokenPath).
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-- [81] fix: update stale error message and add combined migration test
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - Updated dependency
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.12
 ## [0.9.11] - 2026-05-16
 
 ### 🐛 Bug Fixes
 
 - Pin jeeves-runner-core dependency to ^0.1.1
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.11
 ## [0.9.10] - 2026-05-16
 
-### 💼 Other
+### 🐛 Bug Fixes
 
-- [ISSUES-50] fix: resolve dispatcher issues and update skill docs (#50, #64, #70, #78)
+- Resolve dispatcher issues and update skill docs (#50, #64, #70, #78)
+- Cache trimmed stdout, keep String() for lint compliance (review feedback)
 
-- Use resolveCommand() in dispatchSession instead of hardcoded 'node' (#78)
-- Add runners option to DispatchOptions for custom command resolution
-- Fix session completion polling to use status from sessions_list (#70)
-- Fall back to history-based check when session not in sessions_list
-- Add outputChannel to job schema and DB migration (#64)
-- Change dispatchSession to capture stdout and return DispatchResult
-- Update SKILL.md with script authoring reference and job patterns (#50)
-- Add tests for resolveCommand in dispatchSession, status-based completion,
-  outputChannel schema validation, and stdout capture
-
-Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
-- [ISSUES-50] fix: cache trimmed stdout, keep String() for lint compliance (review feedback)
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.10
 ## [0.9.9] - 2026-05-13
 
 ### 🚀 Features
@@ -607,7 +450,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Resolve lint warnings in config schema files
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Add npm publish safety net (.npmignore + gitignore *.local)
 - Move changelog generation to after:bump hook
@@ -615,48 +458,35 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - Bump @karmaniverous/jeeves to ^0.5.10
 - Apply minor/patch dependency updates via ncu
 - Standardize all packages to rollup with TS config
-- Release @karmaniverous/jeeves-runner v0.9.9
+
 ## [0.9.8] - 2026-05-03
 
 ### 💼 Other
 
 - Updated jeeves-core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.8
 ## [0.9.7] - 2026-04-22
 
 ### 💼 Other
 
 - Updated jeeves core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.7
 ## [0.9.6] - 2026-04-15
 
 ### 💼 Other
 
 - Updated jeeves-core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.6
 ## [0.9.5] - 2026-04-08
 
-### ⚙️ Miscellaneous Tasks
+No changes to this package.
 
-- Release @karmaniverous/jeeves-runner v0.9.5
 ## [0.9.4] - 2026-04-05
 
 ### 💼 Other
 
 - Unhoisted jeeves
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.4
 ## [0.9.3] - 2026-04-05
 
 ### 💼 Other
@@ -664,29 +494,20 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - Hoisted jeeves
 - Removed knip from packages
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.3
 ## [0.9.2] - 2026-04-05
 
 ### 🐛 Bug Fixes
 
 - Resolve runner version at runtime instead of build time
+- Remove redundant replace plugin from runner rollup config
+- Consume core importMetaUrl in plugin CLI, bump @karmaniverous/jeeves to ^0.5.4
 
-### 💼 Other
-
-- [65] fix: remove redundant replace plugin from runner rollup config
-- [67] fix: consume core importMetaUrl in plugin CLI, bump @karmaniverous/jeeves to ^0.5.4
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.2
 ## [0.9.1] - 2026-04-05
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Update dependencies, bump @karmaniverous/jeeves to ^0.5.3
-- Release @karmaniverous/jeeves-runner v0.9.1
+
 ## [0.9.0] - 2026-04-03
 
 ### 🚀 Features
@@ -698,7 +519,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Resolve all build/docs warnings
 
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - Remove hoisted script utilities from runner
 - Adopt core v0.5.1 APIs across runner and plugin
@@ -716,36 +537,24 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - Close coverage gaps for v0.9.0 core adoption
 - Close coverage gaps for v0.9.0 core adoption
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.9.0
 ## [0.8.3] - 2026-03-31
 
-### 💼 Other
+### ⚙️ Chores
 
-- [CORE-046] chore(core): integrate 0.4.6 init fix
+- *(core)* Integrate 0.4.6 init fix
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.8.3
 ## [0.8.2] - 2026-03-30
 
 ### 🐛 Bug Fixes
 
 - *(core)* Integrate descriptor run callback
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.8.2
 ## [0.8.1] - 2026-03-30
 
 ### 🐛 Bug Fixes
 
 - *(service)* Correct startCommand path doubling in descriptor
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.8.1
 ## [0.8.0] - 2026-03-30
 
 ### 🚀 Features
@@ -760,7 +569,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 - *(service)* Resolve TSDoc warnings in google-auth
 - Require Node >=22 (node:sqlite), skip Node 20 in CI
 
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - *(service)* Remove redundant version prop from route/server deps
 - *(service)* DRY — extract shared pino options builder and CLI withDb helper
@@ -775,54 +584,47 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Audit branch coverage — remove trivial tests, add missing tests
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Bump @karmaniverous/jeeves to ^0.4.3 in service and openclaw packages
 - Update all dependencies including @karmaniverous/jeeves ^0.4.4 (Zod v4)
-- Release @karmaniverous/jeeves-runner v0.8.0
+
 ## [0.7.4] - 2026-03-29
+
+### 🚀 Features
+
+- *(service)* Replace tsRunner with configurable runners map keyed by extension
 
 ### 🐛 Bug Fixes
 
 - *(service)* Add require condition to exports map for CJS compatibility
 
-### 💼 Other
-
-- [47] feat(service): replace tsRunner with configurable runners map keyed by extension
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.7.4
 ## [0.7.3] - 2026-03-29
 
-### 💼 Other
+### 🚀 Features
 
-- [45] feat(service): add configurable tsRunner for TypeScript scripts
+- *(service)* Add configurable tsRunner for TypeScript scripts
 
 ### 🧪 Testing
 
 - Skip .cmd and .ps1 executor tests on non-Windows platforms
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.7.3
 ## [0.7.2] - 2026-03-25
 
-### ⚙️ Miscellaneous Tasks
+No changes to this package.
 
-- Release @karmaniverous/jeeves-runner v0.7.2
 ## [0.7.1] - 2026-03-23
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Bump rrstack to 0.17.1 (fixes minutely nextEvent hang)
-- Release @karmaniverous/jeeves-runner v0.7.1
+
 ## [0.7.0] - 2026-03-22
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Update core dependency to v0.3.0 and migrate /health to /status (#36, #37)
-- Release @karmaniverous/jeeves-runner v0.7.0
+
 ## [0.6.0] - 2026-03-22
 
 ### 🚀 Features
@@ -836,7 +638,7 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - *(service)* Add JSONPath support to GET /state/:namespace/:key
 
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - Change PUT /jobs/:id to PATCH (partial update semantics)
 - Remove deprecated POST enable/disable aliases
@@ -853,20 +655,16 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Split large test files (routes, scheduler) to respect 300 LOC limit
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.6.0
 ## [0.5.0] - 2026-03-21
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Adopt @karmaniverous/jeeves ^0.2.0 core SDK (#33) ([#33](https://github.com/karmaniverous/jeeves-runner/pull/33))
-- Release @karmaniverous/jeeves-runner v0.5.0
+
 ## [0.4.1] - 2026-03-19
 
-### ⚙️ Miscellaneous Tasks
+No changes to this package.
 
-- Release @karmaniverous/jeeves-runner v0.4.1
 ## [0.4.0] - 2026-03-18
 
 ### 🐛 Bug Fixes
@@ -877,19 +675,16 @@ Co-Authored-By: Claude Opus 4.6 <noreply@anthropic.com>
 
 - Sync documentation with v0.3.1 implementation
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Remove stale plantuml from knip ignoreBinaries
-- Release @karmaniverous/jeeves-runner v0.4.0
+
 ## [0.3.1] - 2026-03-04
 
 ### 🐛 Bug Fixes
 
 - Add PRAGMA busy_timeout=5000 to prevent SQLITE_BUSY errors
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner v0.3.1
 ## [0.3.0] - 2026-03-03
 
 ### 🚀 Features
@@ -917,11 +712,7 @@ getCursor/setCursor/deleteCursor removed from RunnerClient and StateOps interfac
 - Update typedoc, knip, and stan configs for monorepo paths
 - Resolve all tsdoc and typedoc warnings
 
-### 💼 Other
-
-- Resolve conflicts with main (keep next structure)
-
-### 🚜 Refactor
+### 🔨 Refactoring
 
 - Code review cleanup — trim trivial tests, merge notification helper, add maintenance coverage
 
@@ -929,7 +720,10 @@ getCursor/setCursor/deleteCursor removed from RunnerClient and StateOps interfac
 
 - Add service and plugin guides, architecture diagrams, fix typedoc config
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Update dependencies (eslint-plugin-tsdoc, @types/node)
-- Release @karmaniverous/jeeves-runner v0.3.0
+
+### 💼 Other
+
+- Resolve conflicts with main (keep next structure)
