@@ -2,20 +2,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.4.0] - 2026-12-24
+
+### ⚙️ Chores
+
+- Take the tooling and CI from repo-tools and karmaniverous/ci
+- Take repo-tools 0.3.0 and require core and the SDK in releases
+
+### 📦 Dependencies
+
+- *(deps)* Take jeeves 0.18.0
+- *(deps)* Take repo-tools 0.4.1
+
+### 💼 Other
+
+- Updated core
+
 ## [0.3.0] - 2026-12-21
 
+### 📦 Dependencies
+
+- *(deps)* Update dependencies within peer constraints; jeeves 0.17.2
+
 ### 💼 Other
 
 - Updated core
+
 ## [0.2.0] - 2026-12-14
 
+### 📦 Dependencies
+
+- *(deps)* Update dependencies within peer constraints; jeeves 0.17.0
+
 ### 💼 Other
 
 - Updated core
 
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner-sdk v0.2.0
 ## [0.1.1] - 2026-12-08
 
 ### 🚀 Features
@@ -50,32 +72,9 @@ runner_enable -> runner_enable_job, runner_disable -> runner_disable_job.
 
 
 
-### 💼 Other
+### 🐛 Bug Fixes
 
-- [JEEVES-0] fix: redact secrets from the config API; jeeves ^0.14.0 and dependency updates
-
-- Depend on @karmaniverous/jeeves ^0.14.0 (caret on a minor) in all four
-  packages, not an exact pin; the SDK packaging test asserts the caret
-  form (#145).
-- GET /config (whole or by JSONPath) and POST /config/apply return
-  gatewayApiKey as [REDACTED], and an apply that writes the marker back
-  is refused (400 JEEVES_CONFIG_REDACTED_WRITE), using jeeves' redact
-  option on the config handlers. Secret paths are RUNNER_SECRET_PATHS in
-  core (#140). Operators who ran runner_config or GET /config before this
-  release should rotate the gateway token.
-- The service CLI's standard commands take RUNNER_CATALOG
-  (createServiceCli(descriptor, { catalog })).
-- Skill: launcher schedule changes go through jeeves-scripts config set,
-  not jeeves-scripts.json (#143).
-- ncu --peer patch/minor updates (TypeScript 7 held: typedoc and
-  typescript-eslint peer typescript <6.1); a test tuple typed for
-  typescript-eslint's new no-unsafe-class-instance-assignment rule.
-- core gets the tsdoc.json the other packages have, so linting from its
-  directory is warning-free.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
-- Update core
+- Redact secrets from the config API; jeeves ^0.14.0 and dependency updates
 
 ### 📚 Documentation
 
@@ -99,28 +98,11 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 
-### ⚙️ Miscellaneous Tasks
+### 💼 Other
 
-- Release @karmaniverous/jeeves-runner-sdk v0.1.1
+- Update core
+
 ## [0.1.0] - 2026-11-12
-
-### 💼 Other
-
-- Updated core
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner-sdk v0.1.0
-## [0.1.0-1] - 2026-11-12
-
-### 💼 Other
-
-- Updated core
-
-### ⚙️ Miscellaneous Tasks
-
-- Release @karmaniverous/jeeves-runner-sdk v0.1.0-1
-## [0.1.0-0] - 2026-11-12
 
 ### 🚀 Features
 
@@ -132,15 +114,16 @@ Claude-Session: https://claude.ai/code/session_01SoSEtZbPLauD3wmZ9S9eW4
 - Address review - REAL-valued row columns, typed JR_RESULT, more wire scenarios, OpenAPI rebuild on bump (#127)
 - Address review of the error contract (#136)
 
-### 💼 Other
-
-- Updated dependencies
-
 ### 🧪 Testing
 
 - Close coverage gaps; share the error-body wording via errorBodyText (#127)
 
-### ⚙️ Miscellaneous Tasks
+### ⚙️ Chores
 
 - Take @karmaniverous/jeeves 0.11.0 (exact) in every package (#136)
-- Release @karmaniverous/jeeves-runner-sdk v0.1.0-0
+
+### 💼 Other
+
+- Updated dependencies
+- Updated core
+- Updated core
