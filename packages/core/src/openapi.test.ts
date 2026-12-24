@@ -105,10 +105,11 @@ describe('package.json', () => {
     const hooks = all?.['after:bump'] as string[];
     // dist inlines the document, so it must be rebuilt after regeneration
     // or the published RUNNER_OPENAPI_DOCUMENT carries the old version.
-    expect(hooks.indexOf('npm run build')).toBeGreaterThan(
-      hooks.indexOf('npm run openapi'),
-    );
-    expect(hooks.indexOf('npm run openapi')).toBeGreaterThanOrEqual(0);
+    // The shared preset writes the build step, and may pass npm options in it.
+    const openapi = hooks.indexOf('npm run openapi');
+    const build = hooks.findIndex((hook) => /^npm run (.* )?build$/.test(hook));
+    expect(openapi).toBeGreaterThanOrEqual(0);
+    expect(build).toBeGreaterThan(openapi);
   });
 
   it('keeps runner-core free of Fastify and zod-openapi at runtime', () => {
