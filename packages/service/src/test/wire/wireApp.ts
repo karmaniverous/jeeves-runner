@@ -1,10 +1,6 @@
 /**
  * @module test/wire/wireApp
  * The real `createServer` on a seeded temp database, a scriptable scheduler stub and a temp config file, for the routes' wire baseline (spec 4B.3 note 3). Writes temp files; no network.
- *
- * The harness must stay portable to tag `service/0.14.0-0`
- * (`scripts/capture-wire.ts` copies it there): it may only import
- * service modules that already exist at that tag.
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';

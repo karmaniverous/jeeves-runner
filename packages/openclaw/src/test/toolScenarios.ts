@@ -46,7 +46,7 @@ export interface ToolRecord {
 }
 
 /** A registered tool's definition. */
-export interface ToolDefinition {
+interface ToolDefinition {
   name: string;
   description: string;
   parameters: unknown;
@@ -72,17 +72,6 @@ export function createToolApi() {
   for (const tool of createRunnerToolset(BASE_URL))
     if (!STANDARD_TOOLS.has(tool.name)) api.registerTool(tool);
   return tools;
-}
-
-/**
- * Definitions of the registered tools, in registration order.
- *
- * @returns Name, description and parameters of each tool.
- */
-export function toolDefinitions(): ToolDefinition[] {
-  return [...createToolApi().values()].map(
-    ({ name, description, parameters }) => ({ name, description, parameters }),
-  );
 }
 
 /**

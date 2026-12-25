@@ -20,4 +20,5 @@ export default createVitestConfig({
       ),
     },
   },
+  test: { silent: 'passed-only' },
 });

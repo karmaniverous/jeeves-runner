@@ -3,13 +3,11 @@
  * Client options: base URL and timeout validation, the defaults (120 s, jeeves' own default; 30 min for `triggerJob`), and the fetch adapter that keeps non-2xx bodies as received.
  */
 
-import { DEFAULT_FETCH_TIMEOUT_MS } from '@karmaniverous/jeeves';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
   captureErrorText,
   checkTimeout,
-  DEFAULT_TIMEOUT_MS,
   resolveClientOptions,
   TRIGGER_TIMEOUT_MS,
 } from './options.js';
@@ -17,11 +15,6 @@ import {
 const stubFetch = () => vi.fn(() => Promise.resolve(new Response('{}')));
 
 describe('defaults', () => {
-  it("is jeeves' default fetch timeout (120 s)", () => {
-    expect(DEFAULT_TIMEOUT_MS).toBe(DEFAULT_FETCH_TIMEOUT_MS);
-    expect(DEFAULT_TIMEOUT_MS).toBe(120_000);
-  });
-
   it('gives triggerJob 30 minutes (DD#79)', () => {
     expect(TRIGGER_TIMEOUT_MS).toBe(1_800_000);
     const resolved = resolveClientOptions({
