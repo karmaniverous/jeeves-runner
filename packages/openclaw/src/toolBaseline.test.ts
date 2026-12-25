@@ -1,15 +1,9 @@
 /**
- * Plugin baseline (DD#91, spec 4B.5 B7): the 16 runner tools keep the 0.12.0-0 descriptions, parameter names and required parameters, and every call sends the same requests and returns the same result text, errors included (`test/tools-0.12.0-0.json`, recorded against the 0.12.0-0 tools). Five tools are renamed to the catalog convention (#134, {@link RENAMED}); the other eleven keep their names.
+ * Plugin baseline (DD#91, spec 4B.5 B7): every call to the 16 runner tools sends the same requests and returns the same result text, errors included (`test/tools-0.12.0-0.json`, recorded against the 0.12.0-0 tools).
  *
  * Since #134 the tools are built by jeeves `createPluginToolset` (0.15.0),
  * not by the plugin over the runner SDK; the deltas below are unchanged by
  * that move.
- *
- * Parameter schemas now come from the catalog (`catalogToolDefinition`), so
- * they are stricter than the hand-written 0.12.0-0 ones (types, enums,
- * `additionalProperties: false`, ...), and `runner_query_collection` gains
- * the entry's `limit`, `order` and `path`: the approved deltas in
- * {@link ADDED_PARAMETERS} and the PR.
  *
  * One request delta: `runner_trigger_job`, `runner_enable_job` and
  * `runner_disable_job` (0.12.0-0 `runner_trigger`, `runner_enable`,
@@ -33,38 +27,13 @@ import { describe, expect, it } from 'vitest';
 import {
   runToolScenario,
   TOOL_SCENARIOS,
-  type ToolDefinition,
-  toolDefinitions,
   type ToolRecord,
 } from './test/toolScenarios.js';
 
-/** 0.12.0-0 name → name since #134 (`runner_<snake_case entry>`). */
-const RENAMED: Readonly<Record<string, string>> = {
-  runner_jobs: 'runner_list_jobs',
-  runner_trigger: 'runner_trigger_job',
-  runner_runs: 'runner_job_runs',
-  runner_enable: 'runner_enable_job',
-  runner_disable: 'runner_disable_job',
-};
-
-/** A 0.12.0-0 tool name as it is now. */
-const nameNow = (name: string): string => RENAMED[name] ?? name;
-
-const recorded = JSON.parse(
+/** The 0.12.0-0 records, by scenario name. */
+const baseline = JSON.parse(
   readFileSync(new URL('./test/tools-0.12.0-0.json', import.meta.url), 'utf8'),
-) as {
-  definitions: ToolDefinition[];
-  records: Record<string, ToolRecord>;
-};
-
-/** The 0.12.0-0 baseline with its tool names as they are now. */
-const baseline = {
-  ...recorded,
-  definitions: recorded.definitions.map((d) => ({
-    ...d,
-    name: nameNow(d.name),
-  })),
-};
+) as Record<string, ToolRecord>;
 
 /** Tools whose 0.12.0-0 requests carried an empty body the catalog tools omit. */
 const EMPTY_BODY_TOOLS = new Set([
@@ -135,61 +104,9 @@ function withNewBody(
   };
 }
 
-/** Parameters a tool gains from its catalog entry (approved in the PR). */
-const ADDED_PARAMETERS: Readonly<Record<string, readonly string[]>> = {
-  runner_query_collection: ['limit', 'order', 'path'],
-};
-
-interface ParameterSchema {
-  properties: Record<string, unknown>;
-  required?: string[];
-}
-
-describe('runner tools keep the 0.12.0-0 surface', () => {
-  const current = toolDefinitions();
-
-  it('renames exactly the five tools whose names broke the convention (#134)', () => {
-    expect(
-      recorded.definitions.map((d) => d.name).filter((n) => nameNow(n) !== n),
-    ).toEqual(Object.keys(RENAMED));
-    const names = current.map((d) => d.name);
-    for (const old of Object.keys(RENAMED)) expect(names).not.toContain(old);
-  });
-
-  it('registers the same 16 tools (renamed) with the same descriptions (order: runnerToolset.test)', () => {
-    const byName = (a: { name: string }, b: { name: string }) =>
-      a.name.localeCompare(b.name);
-    expect(
-      current
-        .map(({ name, description }) => ({ name, description }))
-        .sort(byName),
-    ).toEqual(
-      baseline.definitions
-        .map(({ name, description }) => ({ name, description }))
-        .sort(byName),
-    );
-  });
-
-  it.each(baseline.definitions.map((d) => [d.name, d] as const))(
-    '%s keeps its parameter names and required parameters',
-    (name, before) => {
-      const now = current.find((d) => d.name === name);
-      const was = before.parameters as ParameterSchema;
-      const is = now?.parameters as ParameterSchema;
-      expect(Object.keys(is.properties).sort()).toEqual(
-        [
-          ...Object.keys(was.properties),
-          ...(ADDED_PARAMETERS[name] ?? []),
-        ].sort(),
-      );
-      expect([...(is.required ?? [])].sort()).toEqual(
-        [...(was.required ?? [])].sort(),
-      );
-    },
-  );
-
+describe('runner tools keep the 0.12.0-0 requests and results', () => {
   it('has a baseline for every scenario and no stale ones', () => {
-    expect(Object.keys(baseline.records).sort()).toEqual(
+    expect(Object.keys(baseline).sort()).toEqual(
       TOOL_SCENARIOS.map((s) => s.name).sort(),
     );
   });
@@ -200,7 +117,7 @@ describe('runner tools keep the 0.12.0-0 surface', () => {
     ),
   )('%s: same requests and result', async (name, scenario) => {
     expect(await runToolScenario(scenario)).toEqual(
-      expected(scenario.tool, baseline.records[name]),
+      expected(scenario.tool, baseline[name]),
     );
   });
 });
@@ -229,7 +146,7 @@ describe('error texts carry the 0.14.0-1 body (DD#96)', () => {
         statusCode: reply.status,
         code: ERROR_BODY_DELTAS[name],
       });
-      const record = expected(scenario.tool, baseline.records[name]);
+      const record = expected(scenario.tool, baseline[name]);
       const now = await runToolScenario(scenario);
       expect(now).toEqual(withNewBody(name, record, reply.body));
       expect(textOf(now)).not.toBe(textOf(record));

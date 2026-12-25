@@ -45,18 +45,11 @@ export interface ToolRecord {
   result: ToolResult;
 }
 
-/** A registered tool's definition. */
-export interface ToolDefinition {
-  name: string;
-  description: string;
-  parameters: unknown;
-}
-
 /** Mock plugin API that keeps registered tools. */
 export function createToolApi() {
   const tools = new Map<
     string,
-    ToolDefinition & {
+    {
       execute: (
         id: string,
         params: Record<string, unknown>,
@@ -72,17 +65,6 @@ export function createToolApi() {
   for (const tool of createRunnerToolset(BASE_URL))
     if (!STANDARD_TOOLS.has(tool.name)) api.registerTool(tool);
   return tools;
-}
-
-/**
- * Definitions of the registered tools, in registration order.
- *
- * @returns Name, description and parameters of each tool.
- */
-export function toolDefinitions(): ToolDefinition[] {
-  return [...createToolApi().values()].map(
-    ({ name, description, parameters }) => ({ name, description, parameters }),
-  );
 }
 
 /**

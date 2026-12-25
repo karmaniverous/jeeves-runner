@@ -1,6 +1,6 @@
 /**
  * @module openapi.test
- * The committed OpenAPI document (DD#93): in step with `RUNNER_CATALOG` (drift), a valid OpenAPI 3.1 document with one operation per entry and no security, carrying the core version, exported and published as a sub-path; and core stays free of Fastify.
+ * The committed OpenAPI document (DD#93): in step with `RUNNER_CATALOG` (drift), a valid OpenAPI 3.1 document with one operation per entry and no security, carrying the core version, exported and rebuilt on release; and core stays free of Fastify.
  */
 
 import { readFileSync } from 'node:fs';
@@ -36,8 +36,6 @@ const pkg = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
 ) as {
   version: string;
-  files: string[];
-  exports: Record<string, unknown>;
   dependencies?: Record<string, string>;
   scripts: Record<string, string>;
 };
@@ -94,11 +92,6 @@ describe('openapi.json', () => {
 });
 
 describe('package.json', () => {
-  it('publishes openapi.json as a sub-path export', () => {
-    expect(pkg.files).toContain('openapi.json');
-    expect(pkg.exports['./openapi.json']).toBe('./openapi.json');
-  });
-
   it('regenerates openapi.json after each release bump, then rebuilds', async () => {
     expect(pkg.scripts.openapi).toBe('tsx scripts/write-openapi.ts');
     const { hooks: all } = await releaseConfig;

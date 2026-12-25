@@ -1,21 +1,17 @@
 /**
  * @module test/wire/wireApp
  * The real `createServer` on a seeded temp database, a scriptable scheduler stub and a temp config file, for the routes' wire baseline (spec 4B.3 note 3). Writes temp files; no network.
- *
- * The harness must stay portable to tag `service/0.14.0-0`
- * (`scripts/capture-wire.ts` copies it there): it may only import
- * service modules that already exist at that tag.
  */
 
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import type { DatabaseSync } from 'node:sqlite';
 
 import type { FastifyInstance } from 'fastify';
 
 import { createServer } from '../../api/server.js';
-import { closeConnection, createConnection } from '../../db/connection.js';
-import { runMigrations } from '../../db/migrations.js';
+import { closeConnection } from '../../db/connection.js';
 import { createRunnerDescriptor } from '../../descriptor.js';
 import {
   JobNotFoundError,
@@ -24,6 +20,7 @@ import {
 import type { ExecutionResult } from '../../scheduler/executor.js';
 import type { Scheduler } from '../../scheduler/scheduler.js';
 import { runnerConfigSchema } from '../../schemas/config.js';
+import { openTestDb } from '../../test-utils/db.js';
 import { resetWireDb } from './wireSeed.js';
 
 /** How the stub scheduler answers `triggerJob`. */
@@ -89,7 +86,7 @@ export interface WireApp {
   /** Scheduler behaviour (mutate per scenario). */
   state: WireState;
   /** The app's database. */
-  db: ReturnType<typeof createConnection>;
+  db: DatabaseSync;
   /** Temp directory holding the database and config file. */
   dir: string;
   /** Restore the seed rows, the config file and {@link DEFAULT_WIRE_STATE}. */
@@ -138,10 +135,7 @@ function stubScheduler(state: WireState): Scheduler {
  */
 export async function startWireApp(): Promise<WireApp> {
   const dir = mkdtempSync(join(tmpdir(), 'jeeves-runner-wire-'));
-  const db = createConnection(join(dir, 'wire.sqlite'));
-  // As skipDiskSync in test-utils/db.ts, which the tag doesn't have.
-  db.exec('PRAGMA synchronous = OFF;');
-  runMigrations(db);
+  const db = openTestDb(join(dir, 'wire.sqlite'));
   const configPath = join(dir, 'config.json');
   const writeConfig = () => {
     writeFileSync(configPath, JSON.stringify(WIRE_CONFIG, null, 2), 'utf8');

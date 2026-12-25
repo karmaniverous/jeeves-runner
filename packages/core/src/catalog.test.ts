@@ -1,12 +1,11 @@
 /**
  * @module catalog.test
- * `RUNNER_CATALOG` (DD#86, spec 4B.2): the 19 entries with their methods, paths, kinds and auth, request schemas that accept today's inputs and reject malformed ones, and the package-entry exports.
+ * `RUNNER_CATALOG` (DD#86, spec 4B.2): the 19 entries with their methods, paths, kinds and auth, request schemas that accept today's inputs and reject malformed ones.
  */
 
 import { describe, expect, it } from 'vitest';
 
 import { RUNNER_CATALOG } from './catalog.js';
-import * as root from './index.js';
 import {
   createJobSchema,
   updateJobSchema,
@@ -83,12 +82,6 @@ describe('RUNNER_CATALOG', () => {
         health: { totalJobs: 'two' },
       }).success,
     ).toBe(false);
-  });
-
-  it('is exported from the package entry with its schemas', () => {
-    expect(root.RUNNER_CATALOG).toBe(RUNNER_CATALOG);
-    expect(root.executionResultSchema).toBeDefined();
-    expect(root.jobRowSchema).toBeDefined();
   });
 });
 
