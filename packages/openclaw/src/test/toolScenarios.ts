@@ -45,18 +45,11 @@ export interface ToolRecord {
   result: ToolResult;
 }
 
-/** A registered tool's definition. */
-interface ToolDefinition {
-  name: string;
-  description: string;
-  parameters: unknown;
-}
-
 /** Mock plugin API that keeps registered tools. */
 export function createToolApi() {
   const tools = new Map<
     string,
-    ToolDefinition & {
+    {
       execute: (
         id: string,
         params: Record<string, unknown>,

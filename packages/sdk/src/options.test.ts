@@ -1,6 +1,6 @@
 /**
  * @module options.test
- * Client options: base URL and timeout validation, the defaults (120 s, jeeves' own default; 30 min for `triggerJob`), and the fetch adapter that keeps non-2xx bodies as received.
+ * Client options: base URL and timeout validation, the defaults (120 s; 30 min for `triggerJob`), and the fetch adapter that keeps non-2xx bodies as received.
  */
 
 import { describe, expect, it, vi } from 'vitest';
