@@ -193,7 +193,7 @@ Session-type jobs delegate execution to the OpenClaw Gateway:
 1. Runner reads the gateway `url` and `tokenPath` from config
 2. On trigger, the session executor calls `POST /tools/invoke` with `sessions_spawn`
 3. The gateway creates an isolated agent session that executes the task
-4. The runner polls the gateway until the session ends, then records its status, session key and token count
+4. The runner polls the gateway until the session ends, then records the run as `ok` with the session key and token count. A session that ends `failed`, `killed` or `timeout` is recorded as `ok` too; only a spawn or gateway error, or a session still running at the job's timeout, is not
 
 The session is spawned with `expectsCompletionMessage: false`: its final reply stays in its own transcript and is not handed to the main session, which would otherwise spend a turn on every run. A prompt whose result matters must name a file to write it to. The session has no `message` tool, so a result that should be posted needs a script job that dispatches the session and posts the result itself.
 
