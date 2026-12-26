@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.18.1] - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(service)* Run session jobs without waking the main session
+- *(service)* Record a session job's failed session as a failed run
+- *(service)* End a session job at once when its session is interrupted
+
+### 📚 Documentation
+
+- *(service)* Say how a session job's run is recorded
+- *(service)* Name every way a session job's run can end
+- *(service)* Correct why an interrupted session counts as ended
+- *(service)* Drop a wrong OpenClaw version from a comment
+
+### 🧪 Testing
+
+- Remove tests that repeat a declaration or a finished migration
+- Drop what the removed recordings left behind
+
+### 📦 Dependencies
+
+- *(deps)* Take repo-tools 0.4.2
+
 ## [0.18.0] - 2026-12-24
 
 ### 🐛 Bug Fixes
