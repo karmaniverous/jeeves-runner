@@ -2,6 +2,21 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.16.1] - 2026-12-26
+
+### 🐛 Bug Fixes
+
+- *(service)* Run session jobs without waking the main session
+
+### 🧪 Testing
+
+- Remove tests that repeat a declaration or a finished migration
+- Drop what the removed recordings left behind
+
+### 📦 Dependencies
+
+- *(deps)* Take repo-tools 0.4.2
+
 ## [0.16.0] - 2026-12-24
 
 ### ⚙️ Chores
