@@ -55,6 +55,7 @@ describe('Gateway client', () => {
           label: 'test-label',
           thinking: 'low',
           runTimeoutSeconds: 300,
+          expectsCompletionMessage: false,
         },
       });
     });

@@ -74,7 +74,10 @@ const TERMINAL_STATUSES: ReadonlySet<string> = new Set([
 
 /** Gateway client for invoking tools via /tools/invoke. */
 export interface GatewayClient {
-  /** Spawn a new session with the given task. */
+  /**
+   * Spawn a new session with the given task. Its final reply is not handed
+   * to the main session.
+   */
   spawnSession(
     task: string,
     options?: SpawnSessionOptions,
@@ -165,6 +168,9 @@ export function createGatewayClient(
             label: opts?.label,
             thinking: opts?.thinking,
             runTimeoutSeconds: opts?.runTimeoutSeconds,
+            // The runner polls for the end. By default the gateway would
+            // also hand the result to the main session, as a full turn.
+            expectsCompletionMessage: false,
           },
           timeoutMs,
         ),
