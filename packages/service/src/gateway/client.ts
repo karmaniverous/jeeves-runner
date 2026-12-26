@@ -60,7 +60,7 @@ export interface SessionInfo {
   totalTokens?: number;
   /** Model name, if reported. */
   model?: string;
-  /** Run status from sessions_list (`queued`, `running`, `done`, `failed`, `killed`, `timeout`). */
+  /** Run status from sessions_list (`queued`, `running`, `done`, `failed`, `interrupted`, `killed`, `timeout`). */
   status?: string;
 }
 
@@ -68,6 +68,7 @@ export interface SessionInfo {
 const TERMINAL_STATUSES: ReadonlySet<string> = new Set([
   'done',
   'failed',
+  'interrupted',
   'killed',
   'timeout',
 ]);

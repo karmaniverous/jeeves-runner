@@ -70,6 +70,36 @@ describe('Session executor on captured gateway responses (#125)', () => {
     expect(result).toMatchObject({ status: 'ok', tokens: null });
   });
 
+  it.each([
+    ['failed', 'error'],
+    ['interrupted', 'error'],
+    ['killed', 'error'],
+    ['timeout', 'timeout'],
+  ])('records a session that ended %s as %s', async (ended, status) => {
+    const { list, doneWithTokens } = gatewaySessionRows();
+    doneWithTokens.status = ended;
+    gateway.replies.sessions_list = { status: 200, body: list };
+    spawnAs(doneWithTokens.key);
+
+    const result = await executeSession({
+      script: 'Summarise the day',
+      jobId: 'session-job',
+      timeoutMs: 30_000,
+      pollIntervalMs: 10,
+      gatewayClient: createGatewayClient({ url: gateway.url, token: 't' }),
+    });
+
+    const error = `Session ended with status ${ended}: ${doneWithTokens.key}`;
+    expect(result).toMatchObject({
+      status,
+      tokens: doneWithTokens.totalTokens,
+      resultMeta: doneWithTokens.key,
+      stdoutTail: '',
+      stderrTail: error,
+      error,
+    });
+  });
+
   it('fails with the gateway error when the session has vanished', async () => {
     spawnAs('agent:main:subagent:vanished');
     gateway.replies.sessions_history = {

@@ -214,7 +214,7 @@ describe('Gateway client', () => {
       expect(gateway.requests.map((r) => r.tool)).toEqual(['sessions_list']);
     });
 
-    it.each(['failed', 'killed'])(
+    it.each(['failed', 'interrupted', 'killed'])(
       'is true for a listed session with status %s',
       async (status) => {
         const { list, running } = gatewaySessionRows();

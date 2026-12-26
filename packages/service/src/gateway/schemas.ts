@@ -39,8 +39,8 @@ export const sessionRowSchema = z.object({
   model: z.string().optional(),
   /**
    * Run status. OpenClaw's protocol defines `queued`, `running`, `done`,
-   * `failed`, `killed` and `timeout`; kept as a string so a new value does
-   * not break parsing.
+   * `failed`, `interrupted`, `killed` and `timeout`; kept as a string so a
+   * new value does not break parsing.
    */
   status: z.string().optional(),
 });
