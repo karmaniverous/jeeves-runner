@@ -66,8 +66,7 @@ export interface SessionInfo {
 
 /**
  * sessions_list statuses after which a session will not run again. OpenClaw
- * 2026.11 reports a sub-agent lost in a gateway crash as `interrupted` and
- * does not resume it.
+ * 2026.11 added `interrupted` to them.
  */
 const TERMINAL_STATUSES: ReadonlySet<string> = new Set([
   'done',
