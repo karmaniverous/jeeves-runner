@@ -48,6 +48,13 @@ function resolveTaskPrompt(script: string): string | null {
   return script;
 }
 
+/** How a run is recorded when its session ended other than `done`. */
+const FAILED_SESSIONS = new Map<string | undefined, 'error' | 'timeout'>([
+  ['failed', 'error'],
+  ['killed', 'error'],
+  ['timeout', 'timeout'],
+]);
+
 /** Poll for session completion with exponential backoff (capped). */
 async function pollCompletion(
   gatewayClient: GatewayClient,
@@ -71,7 +78,8 @@ async function pollCompletion(
 }
 
 /**
- * Execute a session job: spawn a Gateway session, poll for completion, fetch token usage.
+ * Execute a session job: spawn a Gateway session, poll for completion, fetch
+ * how it ended and its token usage. A session no longer listed counts as `ok`.
  */
 export async function executeSession(
   options: SessionExecutionOptions,
@@ -104,21 +112,26 @@ export async function executeSession(
     // Poll for completion
     await pollCompletion(gatewayClient, sessionKey, timeoutMs, pollIntervalMs);
 
-    // Fetch session info for token count
+    // Fetch how the session ended and its token count
     const sessionInfo = await gatewayClient.getSessionInfo(sessionKey);
     const tokens = sessionInfo?.totalTokens ?? null;
+
+    const failure = FAILED_SESSIONS.get(sessionInfo?.status);
+    const error = failure
+      ? `Session ended with status ${String(sessionInfo?.status)}: ${sessionKey}`
+      : null;
 
     const durationMs = Date.now() - startTime;
 
     return {
-      status: 'ok',
+      status: failure ?? 'ok',
       exitCode: null,
       durationMs,
       tokens,
       resultMeta: sessionKey,
-      stdoutTail: `Session completed: ${sessionKey}`,
-      stderrTail: '',
-      error: null,
+      stdoutTail: error ? '' : `Session completed: ${sessionKey}`,
+      stderrTail: error ?? '',
+      error,
     };
   } catch (err: unknown) {
     const durationMs = Date.now() - startTime;
