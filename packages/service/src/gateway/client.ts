@@ -64,10 +64,7 @@ export interface SessionInfo {
   status?: string;
 }
 
-/**
- * sessions_list statuses after which a session will not run again. OpenClaw
- * 2026.11 added `interrupted` to them.
- */
+/** sessions_list statuses after which a session will not run again. */
 const TERMINAL_STATUSES: ReadonlySet<string> = new Set([
   'done',
   'failed',
