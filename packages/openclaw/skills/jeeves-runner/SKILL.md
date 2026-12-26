@@ -699,11 +699,13 @@ For pure LLM tasks where the prompt is either raw text or a `.md`/`.txt` file. N
 
 ```bash
 # Prompt text inline
-runner_create_job id="morning-brief" name="Morning Brief" schedule="0 7 * * *" script="Summarize today's priorities from the queue." type="session"
+runner_create_job id="morning-brief" name="Morning Brief" schedule="0 7 * * *" script="Summarize today's priorities from the queue and write the summary to /path/to/morning-brief.md." type="session"
 
 # Prompt from file
 runner_create_job id="weekly-review" name="Weekly Review" schedule="0 9 * * MON" script="/path/to/weekly-review.md" type="session"
 ```
+
+The session's final reply is not passed on to the main session or to anyone else. The prompt must name a file to write the result to. The session has no `message` tool, so it can't post to Slack: when the result should be posted, use a script job that calls `dispatchSession()` and posts the result itself.
 
 ## Engineering Standards for Process Scripts
 
