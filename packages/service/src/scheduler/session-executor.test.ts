@@ -72,6 +72,7 @@ describe('Session executor on captured gateway responses (#125)', () => {
 
   it.each([
     ['failed', 'error'],
+    ['interrupted', 'error'],
     ['killed', 'error'],
     ['timeout', 'timeout'],
   ])('records a session that ended %s as %s', async (ended, status) => {

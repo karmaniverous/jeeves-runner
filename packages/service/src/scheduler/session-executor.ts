@@ -51,6 +51,7 @@ function resolveTaskPrompt(script: string): string | null {
 /** How a run is recorded when its session ended other than `done`. */
 const FAILED_SESSIONS = new Map<string | undefined, 'error' | 'timeout'>([
   ['failed', 'error'],
+  ['interrupted', 'error'],
   ['killed', 'error'],
   ['timeout', 'timeout'],
 ]);

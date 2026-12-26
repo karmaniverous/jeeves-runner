@@ -60,14 +60,19 @@ export interface SessionInfo {
   totalTokens?: number;
   /** Model name, if reported. */
   model?: string;
-  /** Run status from sessions_list (`queued`, `running`, `done`, `failed`, `killed`, `timeout`). */
+  /** Run status from sessions_list (`queued`, `running`, `done`, `failed`, `interrupted`, `killed`, `timeout`). */
   status?: string;
 }
 
-/** sessions_list statuses after which a session will not run again. */
+/**
+ * sessions_list statuses after which a session will not run again. OpenClaw
+ * 2026.11 reports a sub-agent lost in a gateway crash as `interrupted` and
+ * does not resume it.
+ */
 const TERMINAL_STATUSES: ReadonlySet<string> = new Set([
   'done',
   'failed',
+  'interrupted',
   'killed',
   'timeout',
 ]);
