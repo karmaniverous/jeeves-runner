@@ -28,8 +28,8 @@ it(
       const jobs = await app.inject({ method: 'GET', url: '/jobs' });
       expect(jobs.json()).toMatchObject({
         jobs: [
-          { id: 'a', last_status: 'error' },
-          { id: 'b', last_status: 'timeout' },
+          { id: 'a', last_status: 'error', last_run: '2026-01-02 00:00:00' },
+          { id: 'b', last_status: 'timeout', last_run: '2026-01-03 00:00:00' },
         ],
       });
 

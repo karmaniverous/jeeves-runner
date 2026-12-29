@@ -26,9 +26,12 @@ register({
   },
 });
 manifest.contracts = { tools };
-manifest.skills = readdirSync(new URL('../skills', import.meta.url))
-  .sort()
-  .map((skill) => `dist/skills/${skill}`);
+manifest.skills = readdirSync(new URL('../skills', import.meta.url), {
+  withFileTypes: true,
+})
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `dist/skills/${entry.name}`)
+  .sort();
 
 // Formatted as `npm run format` wants it, so a build leaves no difference.
 const json = await format(JSON.stringify(manifest, null, 2), {
