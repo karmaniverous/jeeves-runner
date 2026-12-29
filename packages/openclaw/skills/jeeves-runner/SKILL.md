@@ -553,7 +553,7 @@ Check that job script paths in the database are still valid. Use `runner_list_jo
 
 ### Notifications not sending
 
-Check the runner config's `notifications.slackTokenPath`. Verify the token file exists and is valid.
+Check the runner config's `notifications.slackTokenPath`. Verify the token file exists and is valid. Then look in the runner's log for `Failure notification failed` or `Success notification failed`: the error gives Slack's reason, such as `channel_not_found` or `not_in_channel`.
 
 ### Service won't start (NSSM on Windows)
 
