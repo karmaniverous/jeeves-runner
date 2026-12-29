@@ -127,6 +127,21 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
     }
   }
 
+  /**
+   * Finish a run's record. Never throws: the run is over, so a failure to
+   * record it may neither hide its outcome nor stop its alert.
+   */
+  function recordResult(job: JobRow, runId: number, result: ExecutionResult) {
+    try {
+      runRepository.finishRun(runId, result);
+    } catch (err) {
+      logger.error(
+        { jobId: job.id, runId, status: result.status, err },
+        'Failed to record the finished run',
+      );
+    }
+  }
+
   /** Execute a job: create run record, run script, update record, send notifications. */
   async function runJob(
     job: JobRow,
@@ -163,7 +178,14 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
       throw new MaxConcurrencyError();
     }
 
-    const runId = runRepository.createRun(id, trigger);
+    let runId: number;
+    try {
+      runId = runRepository.createRun(id, trigger);
+    } catch (err) {
+      // The job doesn't run: alert it like any other run that can't start.
+      await notifyResult(job, thrownResult(err, Date.now()));
+      throw err;
+    }
     runningRuns.set(runId, id);
     logger.info({ jobId: id, runId, trigger, type }, 'Starting job');
 
@@ -204,19 +226,12 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
         // and alert it like any other error run (#137). Neither a failure to
         // record nor a failed alert may hide the original error.
         const thrown = thrownResult(err, startedAt);
-        try {
-          runRepository.finishRun(runId, thrown);
-        } catch (recordErr) {
-          logger.error(
-            { jobId: id, runId, err: recordErr },
-            'Failed to record the error run',
-          );
-        }
+        recordResult(job, runId, thrown);
         await notifyResult(job, thrown);
         throw err;
       }
 
-      runRepository.finishRun(runId, result);
+      recordResult(job, runId, result);
       logger.info({ jobId: id, runId, status: result.status }, 'Job finished');
 
       await notifyResult(job, result);
@@ -234,10 +249,15 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
   function recordConcurrencySkip(job: JobRow): void {
     const running = Array.from(runningRuns.values());
     const reason = `max_concurrency: ${String(running.length)}/${String(config.maxConcurrency)} running (${running.join(', ')})`;
-    runRepository.recordSkippedRun(job.id, 'schedule', reason);
+    try {
+      runRepository.recordSkippedRun(job.id, 'schedule', reason);
+    } catch (err) {
+      // Thrown further, it would end the process, and the alert would be lost.
+      logger.error({ jobId: job.id, err }, 'Failed to record the skipped run');
+    }
     logger.warn(
       { jobId: job.id, running },
-      'Max concurrency reached, scheduled run skipped and recorded',
+      'Max concurrency reached, scheduled run skipped',
     );
     const channel = resolveChannels(job).onFailure;
     if (channel) {

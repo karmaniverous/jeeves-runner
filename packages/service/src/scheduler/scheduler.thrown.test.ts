@@ -2,7 +2,15 @@
  * A run whose execution throws (instead of returning a result) is finished as an `error` run with the thrown message, so a manual trigger answered `RUNNER_TRIGGER_FAILED` (DD#96) leaves its cause on the run; the throw still reaches the caller, the slot is freed, and the run is alerted like any other error run to the job's `on_failure`, else `notifications.defaultOnFailure` (#137). Neither a failure to record the run nor a failed alert hides the original error.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { RunnerConfig } from '../schemas/config.js';
 import { createTestDb, type TestDb } from '../test-utils/db.js';
@@ -178,10 +186,59 @@ describe('a run whose error cannot be recorded', () => {
     await expect(scheduler.triggerJob('j')).rejects.toThrow('spawn EACCES');
     expect(mocks.logger.error).toHaveBeenCalledWith(
       expect.objectContaining({ jobId: 'j' }),
-      'Failed to record the error run',
+      'Failed to record the finished run',
     );
     expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
     expect(scheduler.getRunningJobs()).toEqual([]);
+  });
+});
+
+describe('a run that cannot be written to the database', () => {
+  /** Make every write of this kind to `runs` fail, as a locked database does. */
+  const failOn = (event: 'INSERT' | 'UPDATE') => {
+    testDb.db.exec(
+      `CREATE TRIGGER locked BEFORE ${event} ON runs BEGIN SELECT RAISE(ABORT, 'database is locked'); END;`,
+    );
+  };
+
+  it('is alerted when it cannot start, and frees the slot', async () => {
+    addJob('j', 'script');
+    failOn('INSERT');
+    const mocks = createSchedulerMocks();
+    const scheduler = createTestScheduler(testDb.db, mocks);
+
+    await expect(scheduler.triggerJob('j')).rejects.toThrow(
+      'database is locked',
+    );
+
+    expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+    expect(scheduler.getRunningJobs()).toEqual([]);
+  });
+
+  it('is still alerted when it finishes', async () => {
+    addJob('j', 'script');
+    failOn('UPDATE');
+    const mocks = createSchedulerMocks();
+
+    await createTestScheduler(testDb.db, mocks).triggerJob('j');
+
+    expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+  });
+
+  it('is still alerted when it was dropped at maxConcurrency', async () => {
+    vi.useFakeTimers();
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
+    addJob('j', 'script', 'C-JOB');
+    testDb.db.exec("UPDATE jobs SET schedule = '* * * * *'");
+    failOn('INSERT');
+    const mocks = createSchedulerMocks();
+    createTestScheduler(testDb.db, mocks, { maxConcurrency: 0 }).start();
+
+    await vi.advanceTimersByTimeAsync(60_000);
+
+    expect(mocks.notifyFailureMock).toHaveBeenCalledOnce();
   });
 });
 

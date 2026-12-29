@@ -46,28 +46,22 @@ function holdRuns(mocks: ReturnType<typeof createSchedulerMocks>) {
   return finish;
 }
 
-it.each([
-  ['skip', 1],
-  ['allow', 3],
-] as const)(
-  'overlap_policy=%s starts %i run(s) while the first still runs',
-  async (policy, runs) => {
-    addJob(policy);
-    const mocks = createSchedulerMocks();
-    holdRuns(mocks);
-    // Room for every run, so only the overlap policy can hold one back.
-    createTestScheduler(testDb.db, mocks, { maxConcurrency: 9 }).start();
+it('starts overlapping runs up to maxConcurrency (overlap_policy=allow)', async () => {
+  addJob('allow');
+  const mocks = createSchedulerMocks();
+  holdRuns(mocks);
+  createTestScheduler(testDb.db, mocks, { maxConcurrency: 2 }).start();
 
-    await vi.advanceTimersByTimeAsync(3 * 60_000);
+  await vi.advanceTimersByTimeAsync(3 * 60_000);
 
-    expect(mocks.executorMock).toHaveBeenCalledTimes(runs);
-  },
-);
+  expect(mocks.executorMock).toHaveBeenCalledTimes(2);
+});
 
 it('still skips when another run of the job has ended', async () => {
   addJob('skip');
   const mocks = createSchedulerMocks();
   const finish = holdRuns(mocks);
+  // Room for more runs, so only the overlap policy can hold one back.
   const scheduler = createTestScheduler(testDb.db, mocks, {
     maxConcurrency: 9,
   });
