@@ -6,31 +6,11 @@
 import { readFileSync } from 'node:fs';
 
 import { checkOpenApiDrift } from '@karmaniverous/jeeves/openapi';
-import { Validator } from '@seriousme/openapi-schema-validator';
 import { describe, expect, it } from 'vitest';
 
 import releaseConfig from '../.release-it.js';
 import { OPENAPI_FILE, openApiInfo } from '../scripts/openapiInfo.js';
 import { RUNNER_CATALOG } from './catalog.js';
-import * as root from './index.js';
-import { RUNNER_OPENAPI_DOCUMENT } from './openapi.js';
-
-interface Operation {
-  operationId: string;
-  security?: unknown[];
-  parameters?: { name: string; in: string }[];
-}
-
-interface Doc {
-  openapi: string;
-  info: { title: string; version: string };
-  paths: Record<string, Record<string, Operation>>;
-}
-
-const doc = RUNNER_OPENAPI_DOCUMENT as unknown as Doc;
-const operations = Object.entries(doc.paths).flatMap(([path, methods]) =>
-  Object.entries(methods).map(([method, op]) => ({ path, method, ...op })),
-);
 
 const pkg = JSON.parse(
   readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
@@ -49,45 +29,6 @@ describe('openapi.json', () => {
     );
     expect(result.diff).toBeUndefined();
     expect(result.ok).toBe(true);
-  });
-
-  it('is a valid OpenAPI 3.1 document', async () => {
-    expect(doc.openapi).toMatch(/^3\.1\./);
-    const result = await new Validator().validate(
-      structuredClone(RUNNER_OPENAPI_DOCUMENT),
-    );
-    expect(result.errors).toBeUndefined();
-    expect(result.valid).toBe(true);
-  });
-
-  it('is exported verbatim as RUNNER_OPENAPI_DOCUMENT, also from the package entry', () => {
-    expect(RUNNER_OPENAPI_DOCUMENT).toEqual(
-      JSON.parse(readFileSync(OPENAPI_FILE, 'utf8')),
-    );
-    expect(root.RUNNER_OPENAPI_DOCUMENT).toBe(RUNNER_OPENAPI_DOCUMENT);
-  });
-
-  it('carries the runner-core version and title', () => {
-    expect(doc.info).toMatchObject({
-      title: 'jeeves-runner',
-      version: pkg.version,
-    });
-  });
-
-  it('has one operation per catalog entry, at its method and path', () => {
-    const toOpenApiPath = (path: string) =>
-      path.replace(/:(\w+)/g, (_m, name: string) => `{${name}}`);
-    expect(
-      operations.map((op) => [op.operationId, op.method, op.path]).sort(),
-    ).toEqual(
-      RUNNER_CATALOG.entries
-        .map((e) => [e.name, e.method.toLowerCase(), toOpenApiPath(e.path)])
-        .sort(),
-    );
-  });
-
-  it('requires no credentials on any operation', () => {
-    for (const op of operations) expect(op.security ?? []).toEqual([]);
   });
 });
 

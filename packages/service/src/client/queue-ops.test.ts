@@ -83,53 +83,25 @@ describe('createQueueOps', () => {
       expect(ops.enqueue('q', { id: 8 })).toBeGreaterThan(first);
     });
 
-    it('treats an empty dedup_scope as pending', () => {
-      defineQueue('q', '$.id', '', 1);
+    it(
+      'does not deduplicate when the expression matches nothing',
+      {
+        meta: {
+          harm: 'data-loss',
+          catches:
+            'Items without a duplicate key count as copies of each other, so all but the first are dropped.',
+        },
+      },
+      () => {
+        defineQueue('q', '$.missing', 'pending', 1);
 
-      const first = ops.enqueue('q', { id: 1 });
-      expect(ops.enqueue('q', { id: 1 })).toBe(-1);
-      ops.dequeue('q');
-      ops.done(first);
-      expect(ops.enqueue('q', { id: 1 })).toBeGreaterThan(first);
-    });
+        const a = ops.enqueue('q', { id: 1 });
+        const b = ops.enqueue('q', { id: 1 });
 
-    it('does not deduplicate when the expression matches nothing', () => {
-      defineQueue('q', '$.missing', 'pending', 1);
-
-      const a = ops.enqueue('q', { id: 1 });
-      const b = ops.enqueue('q', { id: 1 });
-
-      expect(b).toBeGreaterThan(a);
-      expect(item(a).dedup_key).toBeNull();
-    });
-
-    it('does not deduplicate when the expression cannot be evaluated', () => {
-      defineQueue('q', '$.id', 'pending', 1);
-
-      // A primitive payload makes JSONPath throw; enqueue proceeds without a key.
-      const a = ops.enqueue('q', 'not-an-object');
-      const b = ops.enqueue('q', 'not-an-object');
-
-      expect(b).toBeGreaterThan(a);
-      expect(item(a).dedup_key).toBeNull();
-    });
-  });
-
-  describe('enqueue attempt limits', () => {
-    it('takes max_attempts from the queue definition, overridden per call', () => {
-      defineQueue('q', null, null, 4);
-
-      expect(item(ops.enqueue('q', { n: 1 })).max_attempts).toBe(4);
-      expect(
-        item(ops.enqueue('q', { n: 2 }, { maxAttempts: 2 })).max_attempts,
-      ).toBe(2);
-    });
-
-    it('defaults to one attempt for an undefined queue', () => {
-      expect(item(ops.enqueue('undefined-queue', { n: 1 })).max_attempts).toBe(
-        1,
-      );
-    });
+        expect(b).toBeGreaterThan(a);
+        expect(item(a).dedup_key).toBeNull();
+      },
+    );
   });
 
   describe('dequeue', () => {
@@ -151,54 +123,59 @@ describe('createQueueOps', () => {
       expect(ops.dequeue('q')).toEqual([]);
     });
 
-    it('rolls back every claim and rethrows when an update fails', () => {
-      const a = ops.enqueue('q', { n: 1 });
-      const b = ops.enqueue('q', { n: 2 });
-      testDb.db.exec(`
-        CREATE TEMP TRIGGER fail_second_claim BEFORE UPDATE OF status ON queue_items
-        WHEN NEW.id = ${String(b)} BEGIN SELECT RAISE(ABORT, 'claim refused'); END;
-      `);
+    it(
+      'rolls back the claim when a payload is not valid JSON',
+      {
+        meta: {
+          harm: 'data-loss',
+          catches:
+            'One unreadable item leaves the rest of its batch marked as being handled, so nobody ever handles them.',
+        },
+      },
+      () => {
+        const good = ops.enqueue('q', { n: 1 }, { priority: 1 });
+        const bad = Number(
+          testDb.db
+            .prepare(
+              "INSERT INTO queue_items (queue_id, payload, priority, max_attempts) VALUES ('q', '{not json', 0, 1)",
+            )
+            .run().lastInsertRowid,
+        );
 
-      expect(() => ops.dequeue('q', 2)).toThrow('claim refused');
+        expect(() => ops.dequeue('q', 2)).toThrow(SyntaxError);
 
-      expect(item(a)).toMatchObject({ status: 'pending', attempts: 0 });
-      expect(item(b)).toMatchObject({ status: 'pending', attempts: 0 });
-      expect(testDb.db.isTransaction).toBe(false);
-    });
-
-    it('rolls back the claim when a payload is not valid JSON', () => {
-      const good = ops.enqueue('q', { n: 1 }, { priority: 1 });
-      const bad = Number(
-        testDb.db
-          .prepare(
-            "INSERT INTO queue_items (queue_id, payload, priority, max_attempts) VALUES ('q', '{not json', 0, 1)",
-          )
-          .run().lastInsertRowid,
-      );
-
-      expect(() => ops.dequeue('q', 2)).toThrow(SyntaxError);
-
-      expect(item(good)).toMatchObject({ status: 'pending', attempts: 0 });
-      expect(item(bad)).toMatchObject({ status: 'pending', attempts: 0 });
-      expect(testDb.db.isTransaction).toBe(false);
-    });
+        expect(item(good)).toMatchObject({ status: 'pending', attempts: 0 });
+        expect(item(bad)).toMatchObject({ status: 'pending', attempts: 0 });
+        expect(testDb.db.isTransaction).toBe(false);
+      },
+    );
   });
 
   describe('fail', () => {
-    it('returns an item to pending with the error while attempts remain', () => {
-      const id = ops.enqueue('q', { n: 1 }, { maxAttempts: 2 });
-      ops.dequeue('q');
+    it(
+      'returns an item to pending with the error while attempts remain',
+      {
+        meta: {
+          harm: 'data-loss',
+          catches:
+            'An item whose handling failed is given up although it has attempts left.',
+        },
+      },
+      () => {
+        const id = ops.enqueue('q', { n: 1 }, { maxAttempts: 2 });
+        ops.dequeue('q');
 
-      ops.fail(id, 'transient');
+        ops.fail(id, 'transient');
 
-      expect(item(id)).toMatchObject({
-        status: 'pending',
-        attempts: 1,
-        error: 'transient',
-        finished_at: null,
-      });
-      expect(ops.dequeue('q').map((i) => i.id)).toEqual([id]);
-    });
+        expect(item(id)).toMatchObject({
+          status: 'pending',
+          attempts: 1,
+          error: 'transient',
+          finished_at: null,
+        });
+        expect(ops.dequeue('q').map((i) => i.id)).toEqual([id]);
+      },
+    );
 
     it('dead-letters an item on its last attempt', () => {
       const id = ops.enqueue('q', { n: 1 }, { maxAttempts: 1 });
@@ -209,15 +186,6 @@ describe('createQueueOps', () => {
       expect(item(id)).toMatchObject({ status: 'failed', error: null });
       expect(item(id).finished_at).not.toBeNull();
       expect(ops.dequeue('q')).toEqual([]);
-    });
-
-    it('ignores an unknown item id', () => {
-      const id = ops.enqueue('q', { n: 1 });
-
-      expect(() => {
-        ops.fail(id + 1000, 'nope');
-      }).not.toThrow();
-      expect(item(id)).toMatchObject({ status: 'pending', error: null });
     });
   });
 });

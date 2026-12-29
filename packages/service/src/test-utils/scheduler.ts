@@ -29,17 +29,8 @@ export const DEFAULT_EXECUTION_RESULT: ExecutionResult = {
   stderrTail: '',
 };
 
-/** Create a mock notifier with vi.fn() stubs. */
-export function createMockNotifier(): Notifier {
-  return {
-    notifySuccess: vi.fn(() => Promise.resolve(undefined)),
-    notifyFailure: vi.fn(() => Promise.resolve(undefined)),
-    dispatchResult: vi.fn(() => Promise.resolve()),
-  };
-}
-
 /** Create a mock logger with vi.fn() stubs. */
-export function createMockLogger() {
+function createMockLogger() {
   return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
 }
 

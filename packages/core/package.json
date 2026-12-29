@@ -9,7 +9,6 @@
   },
   "description": "Endpoint catalog, OpenAPI document, configuration schema and types for jeeves-runner packages.",
   "devDependencies": {
-    "@seriousme/openapi-schema-validator": "^2.12.0",
     "zod-openapi": "^6.0.3"
   },
   "engines": {

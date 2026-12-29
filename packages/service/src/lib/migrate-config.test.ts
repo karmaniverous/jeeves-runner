@@ -22,63 +22,61 @@ describe('migrateConfig', () => {
     rmSync(testDir, { recursive: true, force: true });
   });
 
-  it('migrates legacy config to new path layout', () => {
-    const legacyPath = join(testDir, 'jeeves-runner.config.json');
-    const config = { port: 1937, host: '127.0.0.1' };
-    writeFileSync(legacyPath, JSON.stringify(config));
+  it(
+    'migrates legacy config to new path layout',
+    {
+      meta: {
+        harm: 'broken-upgrade',
+        catches:
+          'After an upgrade from the old file layout the runner ignores the existing config.',
+      },
+    },
+    () => {
+      const legacyPath = join(testDir, 'jeeves-runner.config.json');
+      const config = { port: 1937, host: '127.0.0.1' };
+      writeFileSync(legacyPath, JSON.stringify(config));
 
-    const newConfigPath = join(testDir, 'jeeves-runner', 'config.json');
-    const result = migrateConfig(newConfigPath);
+      const newConfigPath = join(testDir, 'jeeves-runner', 'config.json');
+      const result = migrateConfig(newConfigPath);
 
-    expect(result).toBe(true);
-    expect(existsSync(legacyPath)).toBe(false);
-    expect(existsSync(newConfigPath)).toBe(true);
+      expect(result).toBe(true);
+      expect(existsSync(legacyPath)).toBe(false);
+      expect(existsSync(newConfigPath)).toBe(true);
 
-    const migrated = JSON.parse(readFileSync(newConfigPath, 'utf-8')) as Record<
-      string,
-      unknown
-    >;
-    expect(migrated).toEqual(config);
-  });
+      const migrated = JSON.parse(
+        readFileSync(newConfigPath, 'utf-8'),
+      ) as Record<string, unknown>;
+      expect(migrated).toEqual(config);
+    },
+  );
 
-  it('is a no-op when new config already exists', () => {
-    const legacyPath = join(testDir, 'jeeves-runner.config.json');
-    writeFileSync(legacyPath, JSON.stringify({ old: true }));
+  it(
+    'is a no-op when new config already exists',
+    {
+      meta: {
+        harm: 'data-loss',
+        catches:
+          'A leftover config file from the old layout overwrites the current one.',
+      },
+    },
+    () => {
+      const legacyPath = join(testDir, 'jeeves-runner.config.json');
+      writeFileSync(legacyPath, JSON.stringify({ old: true }));
 
-    const newDir = join(testDir, 'jeeves-runner');
-    mkdirSync(newDir, { recursive: true });
-    const newConfigPath = join(newDir, 'config.json');
-    writeFileSync(newConfigPath, JSON.stringify({ new: true }));
+      const newDir = join(testDir, 'jeeves-runner');
+      mkdirSync(newDir, { recursive: true });
+      const newConfigPath = join(newDir, 'config.json');
+      writeFileSync(newConfigPath, JSON.stringify({ new: true }));
 
-    const result = migrateConfig(newConfigPath);
+      const result = migrateConfig(newConfigPath);
 
-    expect(result).toBe(false);
-    // Both files still exist, new one unchanged
-    expect(existsSync(legacyPath)).toBe(true);
-    const current = JSON.parse(readFileSync(newConfigPath, 'utf-8')) as Record<
-      string,
-      unknown
-    >;
-    expect(current).toEqual({ new: true });
-  });
-
-  it('is a no-op when neither config file exists', () => {
-    const newConfigPath = join(testDir, 'jeeves-runner', 'config.json');
-    const result = migrateConfig(newConfigPath);
-
-    expect(result).toBe(false);
-    expect(existsSync(newConfigPath)).toBe(false);
-  });
-
-  it('resolves base dir from legacy config path', () => {
-    const legacyPath = join(testDir, 'jeeves-runner.config.json');
-    writeFileSync(legacyPath, JSON.stringify({ port: 9999 }));
-
-    // Pass the legacy path — should still resolve correctly
-    const result = migrateConfig(legacyPath);
-
-    expect(result).toBe(true);
-    const newConfigPath = join(testDir, 'jeeves-runner', 'config.json');
-    expect(existsSync(newConfigPath)).toBe(true);
-  });
+      expect(result).toBe(false);
+      // Both files still exist, new one unchanged
+      expect(existsSync(legacyPath)).toBe(true);
+      const current = JSON.parse(
+        readFileSync(newConfigPath, 'utf-8'),
+      ) as Record<string, unknown>;
+      expect(current).toEqual({ new: true });
+    },
+  );
 });

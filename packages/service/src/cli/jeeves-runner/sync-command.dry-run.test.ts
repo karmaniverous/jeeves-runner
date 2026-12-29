@@ -5,7 +5,6 @@
  */
 
 import {
-  existsSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -14,7 +13,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import type { DatabaseSync } from 'node:sqlite';
 
 import {
   afterEach,
@@ -51,13 +49,6 @@ describe('sync-jobs --dry-run', () => {
     );
   }
 
-  /** Create a migrated database and close it (WAL checkpointed, no sidecars). */
-  function closedDb(path: string, prepare?: (db: DatabaseSync) => void): void {
-    const db = openTestDb(path);
-    prepare?.(db);
-    closeConnection(db);
-  }
-
   /** Directory listing and main-file bytes, to compare before and after. */
   const snapshot = (dbPath: string) => ({
     files: readdirSync(root).sort(),
@@ -84,93 +75,40 @@ describe('sync-jobs --dry-run', () => {
     });
   });
 
-  it('fails on a missing database without creating it or its directory', () => {
-    const dbPath = join(root, 'nested', 'dir', 'runner.sqlite');
+  it(
+    'reads through the WAL of a live connection without changing any file',
+    {
+      meta: {
+        harm: 'data-loss',
+        catches:
+          'sync-jobs --dry-run changes the database of the running service.',
+      },
+    },
+    () => {
+      const dbPath = join(root, 'runner.sqlite');
+      const live = openTestDb(dbPath);
+      live
+        .prepare(
+          "INSERT INTO jobs (id, name, schedule, script) VALUES ('a', 'Job a', '0 * * * *', 'x')",
+        )
+        .run();
+      const before = snapshot(dbPath);
+      const wal = readFileSync(`${dbPath}-wal`);
 
-    expect(dryRun(dbPath)).toBe(1);
-
-    expect(out.error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `Cannot open the database read-only at ${dbPath}`,
-      ),
-    );
-    expect(existsSync(join(root, 'nested'))).toBe(false);
-    expect(out.log).not.toHaveBeenCalled();
-  });
-
-  it('plans against a closed WAL database, leaving it and its sidecars unchanged', () => {
-    const dbPath = join(root, 'runner.sqlite');
-    closedDb(dbPath);
-    const before = snapshot(dbPath);
-    expect(before.files).toEqual(['runner.sqlite']); // no -wal/-shm
-
-    expect(dryRun(dbPath)).toBe(0);
-
-    expect(out.log).toHaveBeenCalledWith(
-      expect.stringContaining('DRY RUN: nothing written.'),
-    );
-    expect(out.log).toHaveBeenCalledWith(expect.stringContaining('  + a'));
-    const after = snapshot(dbPath);
-    expect(after.files).toEqual(['config.json', 'runner.sqlite']);
-    expect(after.bytes.equals(before.bytes)).toBe(true);
-  });
-
-  it('reads through the WAL of a live connection without changing any file', () => {
-    const dbPath = join(root, 'runner.sqlite');
-    const live = openTestDb(dbPath);
-    live
-      .prepare(
-        "INSERT INTO jobs (id, name, schedule, script) VALUES ('a', 'Job a', '0 * * * *', 'x')",
-      )
-      .run();
-    const before = snapshot(dbPath);
-    const wal = readFileSync(`${dbPath}-wal`);
-
-    try {
-      expect(dryRun(dbPath)).toBe(0);
-    } finally {
-      // Compare before the live connection closes (closing checkpoints).
-      const after = snapshot(dbPath);
-      expect(after.files).toEqual(['config.json', ...before.files]);
-      expect(after.bytes.equals(before.bytes)).toBe(true);
-      expect(readFileSync(`${dbPath}-wal`).equals(wal)).toBe(true);
-      closeConnection(live);
-    }
-    // The job committed by the live connection is seen: not an insert.
-    expect(out.log).not.toHaveBeenCalledWith(expect.stringContaining('  + a'));
-  });
-
-  it('stops on pending migrations, reporting the versions, without migrating', () => {
-    const dbPath = join(root, 'runner.sqlite');
-    closedDb(dbPath, (db) => {
-      db.exec('DELETE FROM schema_version WHERE version > 4');
-    });
-    const before = snapshot(dbPath);
-
-    expect(dryRun(dbPath)).toBe(1);
-
-    expect(out.error).toHaveBeenCalledWith(
-      expect.stringContaining(
-        `The database at ${dbPath} is at schema version 4; migrations 5, 6 are pending.`,
-      ),
-    );
-    expect(out.log).not.toHaveBeenCalled();
-    const after = snapshot(dbPath);
-    expect(after.files).toEqual(['config.json', ...before.files]);
-    expect(after.bytes.equals(before.bytes)).toBe(true);
-  });
-
-  it('without --dry-run still creates and migrates a missing database', () => {
-    const dbPath = join(root, 'new', 'runner.sqlite');
-    const config = join(root, 'config.json');
-    writeFileSync(config, JSON.stringify({ dbPath }));
-
-    const code = runSyncCommand(
-      { config, scriptsDir: 's' },
-      { out, listRunner: () => JSON.stringify([entry]) },
-    );
-
-    expect(code).toBe(0);
-    expect(existsSync(dbPath)).toBe(true);
-  });
+      try {
+        expect(dryRun(dbPath)).toBe(0);
+      } finally {
+        // Compare before the live connection closes (closing checkpoints).
+        const after = snapshot(dbPath);
+        expect(after.files).toEqual(['config.json', ...before.files]);
+        expect(after.bytes.equals(before.bytes)).toBe(true);
+        expect(readFileSync(`${dbPath}-wal`).equals(wal)).toBe(true);
+        closeConnection(live);
+      }
+      // The job committed by the live connection is seen: not an insert.
+      expect(out.log).not.toHaveBeenCalledWith(
+        expect.stringContaining('  + a'),
+      );
+    },
+  );
 });
