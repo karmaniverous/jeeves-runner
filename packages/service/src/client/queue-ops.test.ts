@@ -1,7 +1,8 @@
 /**
- * Queue operations in one thread: deduplication, attempt limits and
- * dead-lettering. Locking between connections (#126) is covered in
- * queue-ops.concurrency.test.ts, which runs writers in worker threads.
+ * Queue operations in one thread: deduplication, attempt limits,
+ * dead-lettering and the rollback of an unreadable item. Locking between
+ * connections (#126) is covered in queue-ops.concurrency.test.ts, which runs
+ * writers in worker threads.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

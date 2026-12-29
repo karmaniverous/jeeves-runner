@@ -11,12 +11,13 @@ describe('syncJobsFromScriptsDir', () => {
       meta: {
         harm: 'unwanted-run',
         catches:
-          'A sync switches a job back on that somebody had switched off, or off when they had switched it on.',
+          'A sync switches on a new job its manifest has switched off, or changes what somebody has switched on or off since.',
       },
     },
     () => {
       h.list = [entry('off'), entry('on', { enabled: false })];
       h.sync();
+      expect(row(h.testDb, 'on')?.enabled).toBe(0);
       const set = h.testDb.db.prepare(
         'UPDATE jobs SET enabled = ? WHERE id = ?',
       );

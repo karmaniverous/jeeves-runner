@@ -1,5 +1,5 @@
 /**
- * Failed runs: one that finishes with an error, one whose execution throws (#137), and one whose error can't be recorded.
+ * Failed runs: one that finishes with an error, one whose execution throws (#137), and runs that can't be recorded.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -158,6 +158,32 @@ describe('the alert for a run whose execution throws (#137)', () => {
 });
 
 describe('a run that cannot be recorded', () => {
+  beforeEach(() => {
+    testDb.db.exec(
+      "CREATE TRIGGER no_finish BEFORE UPDATE ON runs BEGIN SELECT RAISE(ABORT, 'database is locked'); END;",
+    );
+  });
+
+  it(
+    'is still alerted when its execution throws',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A run that could not start sends no alert when the database is locked as well.',
+      },
+    },
+    async () => {
+      addJob('j', 'script');
+      const mocks = createSchedulerMocks();
+      mocks.executorMock.mockRejectedValueOnce(new Error('spawn EACCES'));
+      const scheduler = createTestScheduler(testDb.db, mocks);
+
+      await expect(scheduler.triggerJob('j')).rejects.toThrow('spawn EACCES');
+      expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+    },
+  );
+
   it.each([
     {
       end: 'throws',
@@ -180,9 +206,6 @@ describe('a run that cannot be recorded', () => {
     },
     async ({ run, error }) => {
       addJob('j', 'script');
-      testDb.db.exec(
-        "CREATE TRIGGER no_finish BEFORE UPDATE ON runs BEGIN SELECT RAISE(ABORT, 'database is locked'); END;",
-      );
       const mocks = createSchedulerMocks();
       mocks.executorMock.mockImplementationOnce(run);
       const scheduler = createTestScheduler(testDb.db, mocks);
