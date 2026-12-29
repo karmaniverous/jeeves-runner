@@ -22,12 +22,12 @@ describe('Job state, script and field routes', () => {
   });
 
   it(
-    'POST /jobs should accept output_channel, env, and args',
+    'POST /jobs should save what it is given',
     {
       meta: {
         harm: 'silent-failure',
         catches:
-          'A new job is saved without its arguments or env settings, with a reply that says it worked.',
+          'A new job is saved without its arguments or env settings, or switched on although it was created off, with a reply that says it worked.',
       },
     },
     async () => {
@@ -42,18 +42,23 @@ describe('Job state, script and field routes', () => {
           output_channel: 'C123CHAN',
           env: { CUSTOMER: 'vc', MODE: 'live' },
           args: ['--verbose', '--dry-run'],
+          enabled: false,
         },
       });
 
       expect(response.statusCode).toBe(201);
 
       const job = testDb.db
-        .prepare('SELECT output_channel, env, args FROM jobs WHERE id = ?')
+        .prepare(
+          'SELECT enabled, output_channel, env, args FROM jobs WHERE id = ?',
+        )
         .get('full-job') as {
+        enabled: number;
         output_channel: string | null;
         env: string | null;
         args: string | null;
       };
+      expect(job.enabled).toBe(0);
       expect(job.output_channel).toBe('C123CHAN');
       expect(JSON.parse(job.env!)).toEqual({ CUSTOMER: 'vc', MODE: 'live' });
       expect(JSON.parse(job.args!)).toEqual(['--verbose', '--dry-run']);

@@ -1,13 +1,29 @@
 /**
- * Writes runner-core's `openapi.json` from `RUNNER_CATALOG`. Run with `npm run openapi` after changing the catalog (the drift test fails until you do); release-it runs it after each version bump. The build never writes it.
+ * Writes runner-core's `openapi.json` from `RUNNER_CATALOG` and the version in `package.json`. The build runs it before bundling, because `dist` carries the document.
  *
  * @module scripts/write-openapi
  */
 
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { writeOpenApiDocument } from '@karmaniverous/jeeves/openapi';
 
 import { RUNNER_CATALOG } from '../src/catalog.js';
-import { OPENAPI_FILE, openApiInfo } from './openapiInfo.js';
 
-writeOpenApiDocument(RUNNER_CATALOG, openApiInfo(), OPENAPI_FILE);
-console.log(`Wrote ${OPENAPI_FILE}`);
+const file = fileURLToPath(new URL('../openapi.json', import.meta.url));
+const { version } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { version: string };
+
+writeOpenApiDocument(
+  RUNNER_CATALOG,
+  {
+    title: 'jeeves-runner',
+    version,
+    description:
+      'HTTP API of the jeeves-runner service: the routes in its endpoint catalog (RUNNER_CATALOG). The API has no authentication and binds to all interfaces (0.0.0.0) by default: restrict `host` or firewall the port.',
+  },
+  file,
+);
+console.log(`Wrote ${file}`);

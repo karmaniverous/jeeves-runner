@@ -1,27 +1,30 @@
-/**
- * Every shipped SKILL.md must carry name + description frontmatter.
- *
- * @module skills.test
- */
+/** OpenClaw can load every skill the plugin's manifest names. */
 
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 import { validateSkillFrontmatter } from '@karmaniverous/jeeves';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
-const skillsDir = new URL('../skills/', import.meta.url);
-const skills = readdirSync(skillsDir);
+import manifest from '../openclaw.plugin.json';
 
-describe('shipped skills', () => {
-  it('ships at least one skill', () => {
-    expect(skills.length).toBeGreaterThan(0);
-  });
-
-  it.each(skills)('%s has valid frontmatter', (skill) => {
-    const content = readFileSync(
-      new URL(`${skill}/SKILL.md`, skillsDir),
-      'utf-8',
-    );
-    expect(() => validateSkillFrontmatter(content)).not.toThrow();
-  });
-});
+it(
+  'names only skills with valid frontmatter',
+  {
+    meta: {
+      harm: 'silent-failure',
+      catches:
+        'A skill is renamed or loses its name or description, so OpenClaw leaves it out.',
+    },
+  },
+  () => {
+    expect(manifest.skills).not.toEqual([]);
+    for (const skill of manifest.skills) {
+      // The build copies `skills/` to `dist/skills/`.
+      const file = new URL(
+        `../${skill.replace(/^dist\//, '')}/SKILL.md`,
+        import.meta.url,
+      );
+      validateSkillFrontmatter(readFileSync(file, 'utf8'));
+    }
+  },
+);

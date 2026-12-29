@@ -48,7 +48,7 @@ When each is sent, and the jeeves and Fastify codes, are in the service's [API r
 | `RUNNER_OPENAPI_DOCUMENT` | The OpenAPI 3.1 document generated from `RUNNER_CATALOG` (the service serves it at `GET /openapi.json`) |
 | `@karmaniverous/jeeves-runner-core/openapi.json` | The same document as a file, for code generators |
 
-The document is committed as `openapi.json` and regenerated with `npm run openapi` (release-it runs it after each version bump); a drift test fails when it is out of step with the catalog.
+The document is committed as `openapi.json` and rewritten by every build, before the bundle that carries it.
 
 #### Configuration
 
