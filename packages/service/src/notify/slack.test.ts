@@ -8,7 +8,7 @@ import { describe, expect, it, type Mock, vi } from 'vitest';
 import { createNotifier } from './slack.js';
 
 vi.mock('@karmaniverous/jeeves', () => ({
-  fetchJson: vi.fn().mockResolvedValue(undefined),
+  fetchJson: vi.fn().mockResolvedValue({ ok: true }),
 }));
 
 const mockFetchJson = fetchJson as Mock;
@@ -101,6 +101,25 @@ describe('createNotifier', () => {
           body: expect.stringContaining('boom') as string,
         }),
       );
+    });
+
+    it('logs an alert that Slack refuses with HTTP 200', async () => {
+      const notifier = createNotifier({ slackToken: 'xoxb-test' });
+      const logger = { error: vi.fn() };
+      mockFetchJson.mockResolvedValueOnce({
+        ok: false,
+        error: 'channel_not_found',
+      });
+
+      await notifier.dispatchResult(
+        { status: 'error', durationMs: 5000, error: 'boom' },
+        'Job1',
+        null,
+        'C-failure',
+        logger,
+      );
+
+      expect(logger.error).toHaveBeenCalledOnce();
     });
 
     it('should skip notification when no matching channel configured', async () => {
