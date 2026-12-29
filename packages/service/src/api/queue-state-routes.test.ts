@@ -23,35 +23,45 @@ describe('Queue & State routes', () => {
     testDb.cleanup();
   });
 
-  it('GET /queues/:name/status should return correct counts', async () => {
-    testDb.db
-      .prepare(
-        `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
-      )
-      .run('q1', '{}', 'pending');
-    testDb.db
-      .prepare(
-        `INSERT INTO queue_items (queue_id, payload, status, claimed_at) VALUES (?, ?, ?, datetime('now'))`,
-      )
-      .run('q1', '{}', 'processing');
-    testDb.db
-      .prepare(
-        `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
-      )
-      .run('q1', '{}', 'failed');
+  it(
+    'GET /queues/:name/status should return correct counts',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'The queue status counts items in the wrong state, so a stuck queue looks empty.',
+      },
+    },
+    async () => {
+      testDb.db
+        .prepare(
+          `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
+        )
+        .run('q1', '{}', 'pending');
+      testDb.db
+        .prepare(
+          `INSERT INTO queue_items (queue_id, payload, status, claimed_at) VALUES (?, ?, ?, datetime('now'))`,
+        )
+        .run('q1', '{}', 'processing');
+      testDb.db
+        .prepare(
+          `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
+        )
+        .run('q1', '{}', 'failed');
 
-    const response = await app.inject({
-      method: 'GET',
-      url: '/queues/q1/status',
-    });
-    expect(response.statusCode).toBe(200);
-    const body = JSON.parse(response.body) as {
-      depth: number;
-      claimedCount: number;
-      failedCount: number;
-    };
-    expect(body.depth).toBe(1);
-    expect(body.claimedCount).toBe(1);
-    expect(body.failedCount).toBe(1);
-  });
+      const response = await app.inject({
+        method: 'GET',
+        url: '/queues/q1/status',
+      });
+      expect(response.statusCode).toBe(200);
+      const body = JSON.parse(response.body) as {
+        depth: number;
+        claimedCount: number;
+        failedCount: number;
+      };
+      expect(body.depth).toBe(1);
+      expect(body.claimedCount).toBe(1);
+      expect(body.failedCount).toBe(1);
+    },
+  );
 });

@@ -42,12 +42,22 @@ describe('CLI', () => {
     }
   });
 
-  it('should reject invalid overlap policy', () => {
-    expect(() => {
-      execSync(
-        `${CLI} add-job --config "${configPath}" --id test-job --name "Test" --schedule "0 0 * * *" --script "echo test" --overlap queue`,
-        { encoding: 'utf-8', stdio: 'pipe' },
-      );
-    }).toThrow();
-  });
+  it(
+    'should reject invalid overlap policy',
+    {
+      meta: {
+        harm: 'unwanted-run',
+        catches:
+          'A job added with a mistyped overlap policy runs twice at the same time.',
+      },
+    },
+    () => {
+      expect(() => {
+        execSync(
+          `${CLI} add-job --config "${configPath}" --id test-job --name "Test" --schedule "0 0 * * *" --script "echo test" --overlap queue`,
+          { encoding: 'utf-8', stdio: 'pipe' },
+        );
+      }).toThrow();
+    },
+  );
 });

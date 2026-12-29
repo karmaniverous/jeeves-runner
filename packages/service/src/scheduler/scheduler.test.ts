@@ -61,30 +61,40 @@ describe('createScheduler', () => {
     },
   );
 
-  it('skips scheduled execution if job is disabled after startup', async () => {
-    const testDb = createTestDb();
-    const db = testDb.db;
-    db.prepare(
-      `INSERT INTO jobs (id, name, schedule, script, enabled)
+  it(
+    'skips scheduled execution if job is disabled after startup',
+    {
+      meta: {
+        harm: 'unwanted-run',
+        catches:
+          'A job switched off in the database still runs at its next scheduled time.',
+      },
+    },
+    async () => {
+      const testDb = createTestDb();
+      const db = testDb.db;
+      db.prepare(
+        `INSERT INTO jobs (id, name, schedule, script, enabled)
        VALUES (?, ?, ?, ?, ?)`,
-    ).run('job2', 'Test Job 2', '* * * * *', '/path/to/script.js', 1);
+      ).run('job2', 'Test Job 2', '* * * * *', '/path/to/script.js', 1);
 
-    const mocks = createSchedulerMocks();
-    const scheduler = createTestScheduler(db, mocks);
-    const { executorMock } = mocks;
+      const mocks = createSchedulerMocks();
+      const scheduler = createTestScheduler(db, mocks);
+      const { executorMock } = mocks;
 
-    scheduler.start();
+      scheduler.start();
 
-    db.prepare('UPDATE jobs SET enabled = 0 WHERE id = ?').run('job2');
+      db.prepare('UPDATE jobs SET enabled = 0 WHERE id = ?').run('job2');
 
-    // Advance to fire — job should be skipped since disabled.
-    await vi.advanceTimersByTimeAsync(60_000);
+      // Advance to fire — job should be skipped since disabled.
+      await vi.advanceTimersByTimeAsync(60_000);
 
-    expect(executorMock).not.toHaveBeenCalled();
+      expect(executorMock).not.toHaveBeenCalled();
 
-    void scheduler.stop();
-    testDb.cleanup();
-  });
+      void scheduler.stop();
+      testDb.cleanup();
+    },
+  );
 
   it(
     'tracks jobs that fail to register',

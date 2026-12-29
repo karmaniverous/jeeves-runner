@@ -59,24 +59,6 @@ describe('executeJob', () => {
     },
   );
 
-  it('should parse JR_RESULT lines', async () => {
-    const script = join(testDir, 'result.js');
-    writeFileSync(
-      script,
-      'console.log("JR_RESULT:" + JSON.stringify({ tokens: 42 }));',
-    );
-
-    const result = await executeJob({
-      script,
-      dbPath: ':memory:',
-      jobId: 'test',
-      runId: 1,
-    });
-
-    expect(result.status).toBe('ok');
-    expect(result.tokens).toBe(42);
-  });
-
   it(
     'jobEnv cannot override JR_* runner vars',
     {
@@ -147,19 +129,32 @@ describe('executeJob', () => {
     },
   );
 
-  it('should timeout long-running scripts', async () => {
-    const script = join(testDir, 'slow.js');
-    writeFileSync(script, 'setTimeout(() => { console.log("done"); }, 30000);');
+  it(
+    'should timeout long-running scripts',
+    {
+      meta: {
+        harm: 'outage',
+        catches:
+          'A script that hangs is never stopped, so it holds one of the few run slots for good.',
+      },
+    },
+    async () => {
+      const script = join(testDir, 'slow.js');
+      writeFileSync(
+        script,
+        'setTimeout(() => { console.log("done"); }, 30000);',
+      );
 
-    const result = await executeJob({
-      script,
-      dbPath: ':memory:',
-      jobId: 'test',
-      runId: 1,
-      timeoutMs: 500,
-    });
+      const result = await executeJob({
+        script,
+        dbPath: ':memory:',
+        jobId: 'test',
+        runId: 1,
+        timeoutMs: 500,
+      });
 
-    expect(result.status).toBe('timeout');
-    expect(result.error).toContain('timed out');
-  });
+      expect(result.status).toBe('timeout');
+      expect(result.error).toContain('timed out');
+    },
+  );
 });

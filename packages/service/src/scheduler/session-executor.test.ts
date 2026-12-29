@@ -103,26 +103,36 @@ describe('Session executor', () => {
     },
   );
 
-  it('handles timeout', async () => {
-    const mockGateway: GatewayClient = {
-      spawnSession: vi.fn().mockResolvedValue({
-        sessionKey: 'test-key',
-        runId: 'test-run',
-      }),
-      isSessionComplete: vi.fn().mockResolvedValue(false), // Never completes
-      getSessionInfo: vi.fn(),
-      getSessionHistory: vi.fn(),
-    };
+  it(
+    'handles timeout',
+    {
+      meta: {
+        harm: 'outage',
+        catches:
+          'A session that never ends is waited for without limit and holds a run slot for good.',
+      },
+    },
+    async () => {
+      const mockGateway: GatewayClient = {
+        spawnSession: vi.fn().mockResolvedValue({
+          sessionKey: 'test-key',
+          runId: 'test-run',
+        }),
+        isSessionComplete: vi.fn().mockResolvedValue(false), // Never completes
+        getSessionInfo: vi.fn(),
+        getSessionHistory: vi.fn(),
+      };
 
-    const result = await executeSession({
-      script: 'Long running task',
-      jobId: 'timeout-job',
-      timeoutMs: 100,
-      pollIntervalMs: 10, // Very short timeout
-      gatewayClient: mockGateway,
-    });
+      const result = await executeSession({
+        script: 'Long running task',
+        jobId: 'timeout-job',
+        timeoutMs: 100,
+        pollIntervalMs: 10, // Very short timeout
+        gatewayClient: mockGateway,
+      });
 
-    expect(result.status).toBe('timeout');
-    expect(result.error).toContain('timed out');
-  });
+      expect(result.status).toBe('timeout');
+      expect(result.error).toContain('timed out');
+    },
+  );
 });

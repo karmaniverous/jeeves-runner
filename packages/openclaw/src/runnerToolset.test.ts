@@ -46,12 +46,22 @@ describe('createRunnerToolset', () => {
       ms: DEFAULT_FETCH_TIMEOUT_MS,
     },
     { name: 'runner_list_jobs', params: {}, ms: DEFAULT_FETCH_TIMEOUT_MS },
-  ])('$name aborts after $ms ms', async ({ name, params, ms }) => {
-    const timeout = vi.spyOn(AbortSignal, 'timeout');
-    reply({});
+  ])(
+    '$name aborts after $ms ms',
+    {
+      meta: {
+        harm: 'unwanted-run',
+        catches:
+          "The agent's trigger tool reports a long job as failed while it is still running, so it is started a second time.",
+      },
+    },
+    async ({ name, params, ms }) => {
+      const timeout = vi.spyOn(AbortSignal, 'timeout');
+      reply({});
 
-    await call(name, params);
+      await call(name, params);
 
-    expect(timeout).toHaveBeenCalledExactlyOnceWith(ms);
-  });
+      expect(timeout).toHaveBeenCalledExactlyOnceWith(ms);
+    },
+  );
 });

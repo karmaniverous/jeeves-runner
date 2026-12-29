@@ -37,21 +37,30 @@ describe('dequeue with a competing writer', () => {
     testDb.cleanup();
   });
 
-  it('gives two consumers in separate threads disjoint claims covering every item', async () => {
-    seed(testDb, 40);
-    const a = startConsumer(testDb.dbPath, QUEUE);
-    const b = startConsumer(testDb.dbPath, QUEUE);
-    await Promise.all([a.ready, b.ready]);
-    a.go();
-    b.go();
-    const [idsA, idsB] = await Promise.all([a.claimed, b.claimed]);
+  it(
+    'gives two consumers in separate threads disjoint claims covering every item',
+    {
+      meta: {
+        harm: 'unwanted-run',
+        catches: 'Two consumers claim the same item, so it is handled twice.',
+      },
+    },
+    async () => {
+      seed(testDb, 40);
+      const a = startConsumer(testDb.dbPath, QUEUE);
+      const b = startConsumer(testDb.dbPath, QUEUE);
+      await Promise.all([a.ready, b.ready]);
+      a.go();
+      b.go();
+      const [idsA, idsB] = await Promise.all([a.claimed, b.claimed]);
 
-    const all = [...idsA, ...idsB];
-    expect(new Set(all).size).toBe(all.length);
-    const attempts = attemptsById(testDb);
-    expect(all.sort((x, y) => x - y)).toEqual(
-      [...attempts.keys()].sort((x, y) => x - y),
-    );
-    for (const id of all) expect(attempts.get(id)).toBe(1);
-  });
+      const all = [...idsA, ...idsB];
+      expect(new Set(all).size).toBe(all.length);
+      const attempts = attemptsById(testDb);
+      expect(all.sort((x, y) => x - y)).toEqual(
+        [...attempts.keys()].sort((x, y) => x - y),
+      );
+      for (const id of all) expect(attempts.get(id)).toBe(1);
+    },
+  );
 });

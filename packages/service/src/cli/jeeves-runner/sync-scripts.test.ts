@@ -5,19 +5,29 @@ import { entry, row, useScriptsSync } from '../../test-utils/scripts-sync.js';
 describe('syncJobsFromScriptsDir', () => {
   const h = useScriptsSync();
 
-  it('applies manifest enabled only when adding (#103)', () => {
-    h.list = [entry('a', { enabled: false })];
-    h.sync();
-    expect(row(h.testDb, 'a')?.enabled).toBe(0);
+  it(
+    'applies manifest enabled only when adding (#103)',
+    {
+      meta: {
+        harm: 'unwanted-run',
+        catches:
+          'A sync switches a job back on that somebody had switched off.',
+      },
+    },
+    () => {
+      h.list = [entry('a', { enabled: false })];
+      h.sync();
+      expect(row(h.testDb, 'a')?.enabled).toBe(0);
 
-    h.testDb.db.prepare('UPDATE jobs SET enabled = 1 WHERE id = ?').run('a');
-    const result = h.sync();
+      h.testDb.db.prepare('UPDATE jobs SET enabled = 1 WHERE id = ?').run('a');
+      const result = h.sync();
 
-    expect(row(h.testDb, 'a')?.enabled).toBe(1);
-    expect(result.details.enabledDrift).toEqual([
-      { id: 'a', source: false, stored: true, reset: false },
-    ]);
-  });
+      expect(row(h.testDb, 'a')?.enabled).toBe(1);
+      expect(result.details.enabledDrift).toEqual([
+        { id: 'a', source: false, stored: true, reset: false },
+      ]);
+    },
+  );
 
   it(
     'leaves fields the manifest omits unchanged (DD#75)',

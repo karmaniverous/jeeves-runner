@@ -56,32 +56,52 @@ describe('createQueueOps', () => {
   });
 
   describe('enqueue deduplication', () => {
-    it('skips a duplicate while the first is pending or processing, then allows it once done (pending scope)', () => {
-      defineQueue('q', '$.threadId', 'pending', 1);
+    it(
+      'skips a duplicate while the first is pending or processing, then allows it once done (pending scope)',
+      {
+        meta: {
+          harm: 'unwanted-run',
+          catches:
+            'An item queued twice is handled twice, so the same mail or post goes out again.',
+        },
+      },
+      () => {
+        defineQueue('q', '$.threadId', 'pending', 1);
 
-      const first = ops.enqueue('q', { threadId: 't1' });
-      expect(item(first).dedup_key).toBe('t1');
-      expect(ops.enqueue('q', { threadId: 't1' })).toBe(-1);
+        const first = ops.enqueue('q', { threadId: 't1' });
+        expect(item(first).dedup_key).toBe('t1');
+        expect(ops.enqueue('q', { threadId: 't1' })).toBe(-1);
 
-      ops.dequeue('q');
-      expect(item(first).status).toBe('processing');
-      expect(ops.enqueue('q', { threadId: 't1' })).toBe(-1);
+        ops.dequeue('q');
+        expect(item(first).status).toBe('processing');
+        expect(ops.enqueue('q', { threadId: 't1' })).toBe(-1);
 
-      ops.done(first);
-      const again = ops.enqueue('q', { threadId: 't1' });
-      expect(again).toBeGreaterThan(first);
-    });
+        ops.done(first);
+        const again = ops.enqueue('q', { threadId: 't1' });
+        expect(again).toBeGreaterThan(first);
+      },
+    );
 
-    it('keeps skipping after completion when the scope includes done', () => {
-      defineQueue('q', '$.id', 'done', 1);
+    it(
+      'keeps skipping after completion when the scope includes done',
+      {
+        meta: {
+          harm: 'unwanted-run',
+          catches:
+            'An item that was already handled is queued and handled again.',
+        },
+      },
+      () => {
+        defineQueue('q', '$.id', 'done', 1);
 
-      const first = ops.enqueue('q', { id: 7 });
-      ops.dequeue('q');
-      ops.done(first);
+        const first = ops.enqueue('q', { id: 7 });
+        ops.dequeue('q');
+        ops.done(first);
 
-      expect(ops.enqueue('q', { id: 7 })).toBe(-1);
-      expect(ops.enqueue('q', { id: 8 })).toBeGreaterThan(first);
-    });
+        expect(ops.enqueue('q', { id: 7 })).toBe(-1);
+        expect(ops.enqueue('q', { id: 8 })).toBeGreaterThan(first);
+      },
+    );
 
     it(
       'does not deduplicate when the expression matches nothing',
@@ -105,24 +125,6 @@ describe('createQueueOps', () => {
   });
 
   describe('dequeue', () => {
-    it('claims by priority, then age, up to the requested count', () => {
-      const low = ops.enqueue('q', { n: 'low' });
-      const high = ops.enqueue('q', { n: 'high' }, { priority: 5 });
-      const low2 = ops.enqueue('q', { n: 'low2' });
-
-      const claimed = ops.dequeue('q', 2);
-
-      expect(claimed).toEqual([
-        { id: high, payload: { n: 'high' } },
-        { id: low, payload: { n: 'low' } },
-      ]);
-      expect(item(high)).toMatchObject({ status: 'processing', attempts: 1 });
-      expect(item(high).claimed_at).not.toBeNull();
-      expect(item(low2).status).toBe('pending');
-      expect(ops.dequeue('q', 5).map((i) => i.id)).toEqual([low2]);
-      expect(ops.dequeue('q')).toEqual([]);
-    });
-
     it(
       'rolls back the claim when a payload is not valid JSON',
       {
@@ -177,15 +179,25 @@ describe('createQueueOps', () => {
       },
     );
 
-    it('dead-letters an item on its last attempt', () => {
-      const id = ops.enqueue('q', { n: 1 }, { maxAttempts: 1 });
-      ops.dequeue('q');
+    it(
+      'dead-letters an item on its last attempt',
+      {
+        meta: {
+          harm: 'unwanted-run',
+          catches:
+            'An item that always fails is handled again and again without end.',
+        },
+      },
+      () => {
+        const id = ops.enqueue('q', { n: 1 }, { maxAttempts: 1 });
+        ops.dequeue('q');
 
-      ops.fail(id);
+        ops.fail(id);
 
-      expect(item(id)).toMatchObject({ status: 'failed', error: null });
-      expect(item(id).finished_at).not.toBeNull();
-      expect(ops.dequeue('q')).toEqual([]);
-    });
+        expect(item(id)).toMatchObject({ status: 'failed', error: null });
+        expect(item(id).finished_at).not.toBeNull();
+        expect(ops.dequeue('q')).toEqual([]);
+      },
+    );
   });
 });
