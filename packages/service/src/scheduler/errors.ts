@@ -13,7 +13,7 @@ export class JobNotFoundError extends Error {
   }
 }
 
-/** A run was refused because `maxConcurrency` jobs are already running. */
+/** A run was refused because `maxConcurrency` runs are already in progress. */
 export class MaxConcurrencyError extends Error {
   constructor() {
     super('Max concurrency reached');

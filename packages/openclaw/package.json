@@ -5,7 +5,8 @@
   },
   "dependencies": {
     "@karmaniverous/jeeves": "^0.18.0",
-    "@karmaniverous/jeeves-runner-core": "^0.10.0"
+    "@karmaniverous/jeeves-runner-core": "^0.10.0",
+    "zod": "^4.6.7"
   },
   "description": "OpenClaw plugin for jeeves-runner — job management, monitoring, and operational tools",
   "devDependencies": {

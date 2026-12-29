@@ -72,7 +72,7 @@ function validateLegacyEntry(
   ) {
     return `${file}: job missing or has invalid required fields (id, name, script must be strings, schedule must be defined)`;
   }
-  const job = obj as unknown as JobDefinition;
+  const job = raw as JobDefinition;
   if (job.timeout_seconds != null && typeof job.timeout_seconds !== 'number') {
     return `${file}: job '${job.id}' has invalid timeout_seconds (must be a number)`;
   }

@@ -6,13 +6,13 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
+import type { JobRow } from '@karmaniverous/jeeves-runner-core';
 import type { Logger } from 'pino';
 
 import type { GatewayClient } from '../gateway/client.js';
 import type { Notifier } from '../notify/slack.js';
 import type { RunnerConfig } from '../schemas/config.js';
 import { createSchedulerAlerts } from './alerts.js';
-import type { JobRow } from './cron-registry.js';
 import { createCronRegistry } from './cron-registry.js';
 import { JobNotFoundError, MaxConcurrencyError } from './errors.js';
 import type { ExecutionResult } from './executor.js';
@@ -51,8 +51,6 @@ export interface Scheduler {
   /** Get list of job IDs that failed to register cron schedules. */
   getFailedRegistrations(): string[];
 }
-
-// JobRow is imported from cron-registry
 
 /**
  * The result recorded for a run whose execution threw instead of returning a
@@ -214,7 +212,7 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
             jobId: id,
             runId,
             timeoutMs: timeout_ms ?? undefined,
-            sourceType: source_type ?? 'path',
+            sourceType: source_type === 'inline' ? 'inline' : 'path',
             runners: config.runners,
             jobEnv,
             jobArgs,

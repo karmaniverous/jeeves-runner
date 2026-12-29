@@ -104,5 +104,5 @@ export function createRunnerClient(options: RunnerClientOptions): RunnerClient {
     };
     return [name, method] as const;
   });
-  return Object.fromEntries(methods) as unknown as RunnerClient;
+  return Object.fromEntries(methods) as RunnerClient;
 }

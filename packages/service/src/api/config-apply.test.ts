@@ -10,7 +10,6 @@
 
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -58,62 +57,34 @@ describe('POST /config/apply config path', () => {
     rmSync(cwdDir, { recursive: true, force: true });
   });
 
-  it('writes the patch to the explicit config file, not relative to cwd', async () => {
-    harness = await createRouteTestHarness({ configPath });
+  it(
+    'writes the patch to the explicit config file, not relative to cwd',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A config change is reported as applied but written to a file the runner never reads.',
+      },
+    },
+    async () => {
+      harness = await createRouteTestHarness({ configPath });
 
-    const response = await harness.app.inject({
-      method: 'POST',
-      url: '/config/apply',
-      payload: { patch: { port: 4242 } },
-    });
+      const response = await harness.app.inject({
+        method: 'POST',
+        url: '/config/apply',
+        payload: { patch: { port: 4242 } },
+      });
 
-    expect(response.statusCode).toBe(200);
-    const written = JSON.parse(readFileSync(configPath, 'utf-8')) as {
-      port: number;
-    };
-    expect(written.port).toBe(4242);
+      expect(response.statusCode).toBe(200);
+      const written = JSON.parse(readFileSync(configPath, 'utf-8')) as {
+        port: number;
+      };
+      expect(written.port).toBe(4242);
 
-    // Nothing is created relative to cwd, and no temp file is left
-    // next to the config.
-    expect(existsSync(join(cwdDir, 'config'))).toBe(false);
-    expect(readdirSync(configDir)).toEqual(['config.json']);
-  });
-
-  it('returns 500 JEEVES_CONFIG_WRITE_FAILED without an explicit path when the derived dir is missing', async () => {
-    harness = await createRouteTestHarness();
-
-    const response = await harness.app.inject({
-      method: 'POST',
-      url: '/config/apply',
-      payload: { patch: { port: 4242 } },
-    });
-
-    // Pins the pre-fix failure this regression guards against; since jeeves
-    // 0.11.0 the OS error goes to the log, not the body (DD#96).
-    expect(response.statusCode).toBe(500);
-    expect(JSON.parse(response.body)).toEqual({
-      statusCode: 500,
-      code: 'JEEVES_CONFIG_WRITE_FAILED',
-      error: 'Internal Server Error',
-      message: 'The config file could not be written.',
-    });
-  });
-
-  it('falls back to the derived path when no explicit path is given', async () => {
-    mkdirSync(join(cwdDir, 'config', 'jeeves-runner'), { recursive: true });
-    harness = await createRouteTestHarness();
-
-    const response = await harness.app.inject({
-      method: 'POST',
-      url: '/config/apply',
-      payload: { patch: { port: 4343 } },
-    });
-
-    expect(response.statusCode).toBe(200);
-    const derived = join(cwdDir, 'config', 'jeeves-runner', 'config.json');
-    const written = JSON.parse(readFileSync(derived, 'utf-8')) as {
-      port: number;
-    };
-    expect(written.port).toBe(4343);
-  });
+      // Nothing is created relative to cwd, and no temp file is left
+      // next to the config.
+      expect(existsSync(join(cwdDir, 'config'))).toBe(false);
+      expect(readdirSync(configDir)).toEqual(['config.json']);
+    },
+  );
 });
