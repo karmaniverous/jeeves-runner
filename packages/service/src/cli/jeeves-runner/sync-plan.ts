@@ -41,7 +41,7 @@ export function scheduleError(id: string, schedule: string): string | null {
 function readStoredJobs(db: DatabaseSync): Map<string, JobRow> {
   const rows = db
     .prepare(`SELECT id, enabled, ${UPDATABLE_COLUMNS.join(', ')} FROM jobs`)
-    .all() as unknown as (JobRow & { id: string })[];
+    .all() as (JobRow & { id: string })[];
   return new Map(rows.map((r) => [r.id, r]));
 }
 

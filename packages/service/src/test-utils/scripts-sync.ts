@@ -58,22 +58,36 @@ export interface ScriptsSyncHarness {
 
 /** Register per-test setup/teardown and return the harness. */
 export function useScriptsSync(): ScriptsSyncHarness {
-  const h = { list: [] as unknown[] } as ScriptsSyncHarness;
-  h.sync = (options = {}) =>
-    syncJobsFromScriptsDir(h.testDb.db, h.scriptsDir, {
-      listRunner: () => JSON.stringify(h.list),
-      ...options,
-    });
+  let testDb: TestDb;
+  let list: unknown[] = [];
+  const scriptsDir = () => join(testDb.dbPath, '..', 'scripts');
 
   beforeEach(() => {
-    h.testDb = createTestDb();
-    h.scriptsDir = join(h.testDb.dbPath, '..', 'scripts');
-    h.list = [];
+    testDb = createTestDb();
+    list = [];
   });
 
   afterEach(() => {
-    h.testDb.cleanup();
+    testDb.cleanup();
   });
 
-  return h;
+  return {
+    get testDb() {
+      return testDb;
+    },
+    get scriptsDir() {
+      return scriptsDir();
+    },
+    get list() {
+      return list;
+    },
+    set list(entries) {
+      list = entries;
+    },
+    sync: (options = {}) =>
+      syncJobsFromScriptsDir(testDb.db, scriptsDir(), {
+        listRunner: () => JSON.stringify(list),
+        ...options,
+      }),
+  };
 }

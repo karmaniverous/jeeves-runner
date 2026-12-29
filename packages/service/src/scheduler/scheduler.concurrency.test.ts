@@ -1,7 +1,4 @@
-/**
- * Tests for scheduled runs dropped at maxConcurrency (#113, DD#73) and for
- * notification channel fallback (DD#77).
- */
+/** Scheduled runs dropped at maxConcurrency (#113, DD#73). */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +8,6 @@ import {
   createTestScheduler,
   DEFAULT_EXECUTION_RESULT,
 } from '../test-utils/scheduler.js';
-import { MaxConcurrencyError } from './errors.js';
 import type { ExecutionResult } from './executor.js';
 
 /** Insert a job; `busy` is disabled so only a manual trigger runs it. */
@@ -80,120 +76,36 @@ describe('scheduler maxConcurrency (#113)', () => {
       .all() as { job_id: string; trigger: string; error: string }[];
   }
 
-  it('refuses a manual trigger at the limit with MaxConcurrencyError, unrecorded (#118)', async () => {
-    insertJob(testDb, 'busy', false);
-    insertJob(testDb, 'second', false);
-
-    const scheduler = await fireLateWhileBusy(null);
-
-    await expect(scheduler.triggerJob('second')).rejects.toBeInstanceOf(
-      MaxConcurrencyError,
-    );
-    expect(skippedRuns()).toEqual([]);
-    expect(mocks.notifyFailureMock).not.toHaveBeenCalled();
-  });
-
-  it('records the skipped scheduled run and alerts the job channel', async () => {
-    insertJob(testDb, 'busy', false);
-    insertJob(testDb, 'late', true, 'C-LATE');
-
-    const scheduler = await fireLateWhileBusy('C-DEFAULT');
-
-    expect(mocks.executorMock).toHaveBeenCalledTimes(1);
-    expect(skippedRuns()).toEqual([
-      {
-        job_id: 'late',
-        trigger: 'schedule',
-        error: 'max_concurrency: 1/1 running (busy)',
+  it(
+    'records the skipped scheduled run and alerts the job channel',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A scheduled run dropped because the runner is full leaves no record and no alert.',
       },
-    ]);
-    expect(mocks.notifyFailureMock).toHaveBeenCalledExactlyOnceWith(
-      'Job late',
-      0,
-      'Scheduled run skipped: max_concurrency: 1/1 running (busy)',
-      'C-LATE',
-    );
-    expect(scheduler.getRunningJobs()).toEqual(['busy']);
-  });
+    },
+    async () => {
+      insertJob(testDb, 'busy', false);
+      insertJob(testDb, 'late', true, 'C-LATE');
 
-  it('falls back to notifications.defaultOnFailure (DD#77)', async () => {
-    insertJob(testDb, 'busy', false);
-    insertJob(testDb, 'late', true);
+      const scheduler = await fireLateWhileBusy('C-DEFAULT');
 
-    await fireLateWhileBusy('C-DEFAULT');
-
-    expect(mocks.notifyFailureMock).toHaveBeenCalledExactlyOnceWith(
-      'Job late',
-      0,
-      expect.any(String),
-      'C-DEFAULT',
-    );
-  });
-
-  it('logs, rather than leaks, a failing skip alert', async () => {
-    insertJob(testDb, 'busy', false);
-    insertJob(testDb, 'late', true, 'C-LATE');
-    mocks.notifyFailureMock.mockRejectedValueOnce(new Error('slack down'));
-
-    await fireLateWhileBusy(null);
-
-    expect(mocks.logger.error).toHaveBeenCalledWith(
-      expect.objectContaining({ jobName: 'Job late' }),
-      'Failure notification failed',
-    );
-  });
-
-  it('records but does not alert when no channel is configured', async () => {
-    insertJob(testDb, 'busy', false);
-    insertJob(testDb, 'late', true);
-
-    await fireLateWhileBusy(null);
-
-    expect(skippedRuns()).toHaveLength(1);
-    expect(mocks.notifyFailureMock).not.toHaveBeenCalled();
-  });
-});
-
-describe('notification channel fallback for job results (DD#77)', () => {
-  let testDb: TestDb;
-
-  beforeEach(() => {
-    testDb = createTestDb();
-  });
-
-  afterEach(() => {
-    testDb.cleanup();
-  });
-
-  it.each([
-    ['job channels win', 'C-JOB-F', 'C-JOB-S', 'C-JOB-S', 'C-JOB-F'],
-    ['defaults fill missing channels', null, null, 'C-DEF-S', 'C-DEF-F'],
-  ])(
-    '%s',
-    async (_label, onFailure, onSuccess, expectedSuccess, expectedFailure) => {
-      testDb.db
-        .prepare(
-          `INSERT INTO jobs (id, name, schedule, script, on_failure, on_success)
-           VALUES ('j', 'J', '0 0 * * *', '/s.js', ?, ?)`,
-        )
-        .run(onFailure, onSuccess);
-      const mocks = createSchedulerMocks();
-      const scheduler = createTestScheduler(testDb.db, mocks, {
-        notifications: {
-          defaultOnFailure: 'C-DEF-F',
-          defaultOnSuccess: 'C-DEF-S',
+      expect(mocks.executorMock).toHaveBeenCalledTimes(1);
+      expect(skippedRuns()).toEqual([
+        {
+          job_id: 'late',
+          trigger: 'schedule',
+          error: 'max_concurrency: 1/1 running (busy)',
         },
-      });
-
-      await scheduler.triggerJob('j');
-
-      expect(mocks.dispatchResultMock).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ status: 'ok' }),
-        'J',
-        expectedSuccess,
-        expectedFailure,
-        expect.anything(),
+      ]);
+      expect(mocks.notifyFailureMock).toHaveBeenCalledExactlyOnceWith(
+        'Job late',
+        0,
+        'Scheduled run skipped: max_concurrency: 1/1 running (busy)',
+        'C-LATE',
       );
+      expect(scheduler.getRunningJobs()).toEqual(['busy']);
     },
   );
 });

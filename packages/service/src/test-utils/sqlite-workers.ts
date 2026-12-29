@@ -24,14 +24,6 @@ import { skipDiskSync } from './db.js';
 /** Marker that tells this module it was loaded as one of its own workers. */
 const ROLE_KEY = 'jeevesRunnerTestWorkerRole';
 
-/** Data handed to a write-holder worker. */
-interface HolderData {
-  [ROLE_KEY]: 'holder';
-  dbPath: string;
-  /** Commit on our own after this long; the main thread may be blocked. */
-  holdMs: number;
-}
-
 /** Data handed to a queue-consumer worker. */
 interface ConsumerData {
   [ROLE_KEY]: 'consumer';
@@ -39,17 +31,7 @@ interface ConsumerData {
   queue: string;
 }
 
-type RoleData = HolderData | ConsumerData;
-
-/** A competing writer holding an open `BEGIN IMMEDIATE` transaction. */
-export interface WriteHolder {
-  /** Resolves once the holder has committed and closed its connection. */
-  released: Promise<void>;
-  /** Ask the holder to commit now (no-op if it already has). */
-  release: () => void;
-}
-
-function spawn(data: RoleData): Worker {
+function spawn(data: ConsumerData): Worker {
   return new Worker(new URL(import.meta.url), {
     workerData: data,
     execArgv: ['--import', 'tsx'],
@@ -70,29 +52,6 @@ function once<T>(worker: Worker, type: string): Promise<T> {
     worker.on('message', onMessage);
     worker.once('error', reject);
   });
-}
-
-/**
- * Start a second connection that takes the write lock (`BEGIN IMMEDIATE`),
- * writes a row (so its commit invalidates any read snapshot taken meanwhile)
- * and holds the lock for `holdMs` or until `release()`, then commits.
- * Resolves once the lock is held.
- */
-export async function startWriteHolder(
-  dbPath: string,
-  holdMs: number,
-): Promise<WriteHolder> {
-  const worker = spawn({ [ROLE_KEY]: 'holder', dbPath, holdMs });
-  const released = once<undefined>(worker, 'released').then(() =>
-    worker.terminate().then(() => undefined),
-  );
-  await once<undefined>(worker, 'locked');
-  return {
-    released,
-    release: () => {
-      worker.postMessage('release');
-    },
-  };
 }
 
 /**
@@ -124,26 +83,6 @@ function openWorkerDb(dbPath: string): DatabaseSync {
   return db;
 }
 
-function runHolder(data: HolderData, port: NonNullable<typeof parentPort>) {
-  const db = openWorkerDb(data.dbPath);
-  db.exec('BEGIN IMMEDIATE');
-  db.prepare(
-    "INSERT INTO queue_items (queue_id, payload) VALUES ('holder', '{}')",
-  ).run();
-  port.postMessage({ type: 'locked' });
-  let done = false;
-  const commit = () => {
-    if (done) return;
-    done = true;
-    clearTimeout(timer);
-    db.exec('COMMIT');
-    db.close();
-    port.postMessage({ type: 'released' });
-  };
-  const timer = setTimeout(commit, data.holdMs);
-  port.on('message', commit);
-}
-
 function runConsumer(data: ConsumerData, port: NonNullable<typeof parentPort>) {
   const db = openWorkerDb(data.dbPath);
   const ops = createQueueOps(db);
@@ -170,9 +109,8 @@ function runConsumer(data: ConsumerData, port: NonNullable<typeof parentPort>) {
 /** Run this module's worker role, if it was loaded as one of its workers. */
 function runWorkerRole(): void {
   if (isMainThread || !parentPort) return;
-  const data = workerData as Partial<RoleData> | undefined;
-  if (data?.[ROLE_KEY] === 'holder') runHolder(data as HolderData, parentPort);
-  else if (data?.[ROLE_KEY] === 'consumer')
+  const data = workerData as Partial<ConsumerData> | undefined;
+  if (data?.[ROLE_KEY] === 'consumer')
     runConsumer(data as ConsumerData, parentPort);
 }
 

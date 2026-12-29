@@ -9,6 +9,7 @@ import {
   type JeevesComponentDescriptor,
   RUNNER_PORT,
 } from '@karmaniverous/jeeves';
+import { z } from 'zod';
 
 import { serviceStartCommand } from './serviceStart.js';
 
@@ -22,10 +23,7 @@ export const descriptor: JeevesComponentDescriptor = {
   // The plugin has no service-side config to validate. This pass-through
   // schema satisfies the descriptor contract; the plugin's own config is
   // validated by openclaw.plugin.json's configSchema.
-  configSchema: {
-    parse: (v: unknown) => v,
-    safeParse: (v: unknown) => ({ success: true as const, data: v }),
-  } as JeevesComponentDescriptor['configSchema'],
+  configSchema: z.unknown(),
   configFileName: 'config.json',
   initTemplate: () => ({}),
   // What `runner_service install` registers: the same command as the

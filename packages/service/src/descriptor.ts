@@ -22,16 +22,6 @@ import {
 
 import { runnerConfigSchema } from './schemas/config.js';
 
-/**
- * Cast the runner config schema to the core descriptor's expected type.
- *
- * The runner uses Zod 4 while core uses Zod 3. Both expose `.parse()`,
- * which is all the descriptor runtime check requires. The cast bridges
- * the TypeScript type mismatch between Zod versions.
- */
-const configSchemaCompat =
-  runnerConfigSchema as unknown as JeevesComponentDescriptor['configSchema'];
-
 /** Version resolved at runtime from the closest package.json. */
 const VERSION = getPackageVersion(import.meta.url);
 
@@ -64,7 +54,7 @@ export function createRunnerDescriptor(
     servicePackage: '@karmaniverous/jeeves-runner',
     pluginPackage: '@karmaniverous/jeeves-runner-openclaw',
     defaultPort: RUNNER_PORT,
-    configSchema: configSchemaCompat,
+    configSchema: runnerConfigSchema,
     configFileName: 'config.json',
     initTemplate: () => runnerConfigSchema.parse({}),
     onConfigApply: options?.onConfigApply,
