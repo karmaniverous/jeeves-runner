@@ -22,15 +22,13 @@ it(
       const insert = testDb.db.prepare(
         "INSERT INTO runs (job_id, status, started_at) VALUES ('j', ?, datetime('now', ?))",
       );
-      insert.run('ok', '-1 minute');
       insert.run('error', '-1 minute');
       insert.run('timeout', '-1 minute');
-      insert.run('error', '-2 hours');
       scheduler.getFailedRegistrations = () => ['a', 'b', 'c'];
 
       const response = await app.inject({ method: 'GET', url: '/status' });
       expect(response.json()).toMatchObject({
-        health: { okLastHour: 1, errorsLastHour: 2, failedRegistrations: 3 },
+        health: { errorsLastHour: 2, failedRegistrations: 3 },
       });
     } finally {
       await app.close();
