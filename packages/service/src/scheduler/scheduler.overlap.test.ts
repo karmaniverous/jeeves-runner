@@ -1,4 +1,4 @@
-/** A scheduled run while the job's previous run is still going (DD#9). */
+/** Scheduled runs of a job that is still running (DD#9), or whose schedule changes. */
 
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
@@ -22,34 +22,75 @@ afterEach(() => {
   testDb.cleanup();
 });
 
-it('skips a scheduled run while the job still runs (overlap_policy=skip)', async () => {
+/** Add a job that runs every minute. */
+function addJob(overlapPolicy: 'skip' | 'allow'): void {
   testDb.db
     .prepare(
       `INSERT INTO jobs (id, name, schedule, script, overlap_policy)
-       VALUES ('slow', 'Slow', '* * * * *', '/s.js', 'skip')`,
+       VALUES ('job', 'Job', '* * * * *', '/s.js', ?)`,
     )
-    .run();
-  const mocks = createSchedulerMocks();
-  let finishFirst: (r: ExecutionResult) => void = () => undefined;
-  mocks.executorMock.mockImplementationOnce(
+    .run(overlapPolicy);
+}
+
+/** Executions that go on until the test ends them, oldest first. */
+function holdRuns(mocks: ReturnType<typeof createSchedulerMocks>) {
+  const finish: (() => void)[] = [];
+  mocks.executorMock.mockImplementation(
     () =>
       new Promise<ExecutionResult>((resolve) => {
-        finishFirst = resolve;
+        finish.push(() => {
+          resolve({ ...DEFAULT_EXECUTION_RESULT });
+        });
       }),
   );
-  // Room for more runs, so only the overlap policy can hold one back.
+  return finish;
+}
+
+it.each([
+  ['skip', 1],
+  ['allow', 3],
+] as const)(
+  'overlap_policy=%s starts %i run(s) while the first still runs',
+  async (policy, runs) => {
+    addJob(policy);
+    const mocks = createSchedulerMocks();
+    holdRuns(mocks);
+    // Room for every run, so only the overlap policy can hold one back.
+    createTestScheduler(testDb.db, mocks, { maxConcurrency: 9 }).start();
+
+    await vi.advanceTimersByTimeAsync(3 * 60_000);
+
+    expect(mocks.executorMock).toHaveBeenCalledTimes(runs);
+  },
+);
+
+it('still skips when another run of the job has ended', async () => {
+  addJob('skip');
+  const mocks = createSchedulerMocks();
+  const finish = holdRuns(mocks);
   const scheduler = createTestScheduler(testDb.db, mocks, {
-    maxConcurrency: 4,
+    maxConcurrency: 9,
   });
   scheduler.start();
-
-  await vi.advanceTimersByTimeAsync(3 * 60_000);
-  expect(mocks.executorMock).toHaveBeenCalledTimes(1);
-
-  // The schedule was firing all along: the next run starts once the first ends.
-  finishFirst({ ...DEFAULT_EXECUTION_RESULT });
   await vi.advanceTimersByTimeAsync(60_000);
-  expect(mocks.executorMock).toHaveBeenCalledTimes(2);
+  const manual = scheduler.triggerJob('job');
+  finish[1]();
+  await manual;
 
-  await scheduler.stop();
+  await vi.advanceTimersByTimeAsync(60_000);
+
+  expect(mocks.executorMock).toHaveBeenCalledTimes(2);
+});
+
+it('runs a job on its new schedule after a change', async () => {
+  addJob('skip');
+  const mocks = createSchedulerMocks();
+  const scheduler = createTestScheduler(testDb.db, mocks);
+  scheduler.start();
+
+  testDb.db.prepare("UPDATE jobs SET schedule = '*/10 * * * *'").run();
+  scheduler.reconcileNow();
+  await vi.advanceTimersByTimeAsync(10 * 60_000);
+
+  expect(mocks.executorMock).toHaveBeenCalledTimes(1);
 });
