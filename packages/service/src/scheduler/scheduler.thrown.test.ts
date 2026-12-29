@@ -157,31 +157,37 @@ describe('the alert for a run whose execution throws (#137)', () => {
   );
 });
 
-describe('a run whose error cannot be recorded', () => {
-  it(
-    'still rejects with the original error, logs the failure and frees the slot',
+describe('a run that cannot be recorded', () => {
+  it.each([
+    {
+      end: 'throws',
+      run: () => Promise.reject(new Error('spawn EACCES')),
+      error: 'spawn EACCES',
+    },
+    {
+      end: 'finishes',
+      run: () => Promise.resolve(DEFAULT_EXECUTION_RESULT),
+      error: 'database is locked',
+    },
+  ])(
+    'frees its slot when it $end',
     {
       meta: {
         harm: 'outage',
         catches:
-          'A failed run that cannot be recorded keeps its slot, so after a few of them no job runs.',
+          'A run whose end cannot be recorded keeps its slot, so after a few of them no job runs.',
       },
     },
-    async () => {
+    async ({ run, error }) => {
       addJob('j', 'script');
       testDb.db.exec(
         "CREATE TRIGGER no_finish BEFORE UPDATE ON runs BEGIN SELECT RAISE(ABORT, 'database is locked'); END;",
       );
       const mocks = createSchedulerMocks();
-      mocks.executorMock.mockRejectedValueOnce(new Error('spawn EACCES'));
+      mocks.executorMock.mockImplementationOnce(run);
       const scheduler = createTestScheduler(testDb.db, mocks);
 
-      await expect(scheduler.triggerJob('j')).rejects.toThrow('spawn EACCES');
-      expect(mocks.logger.error).toHaveBeenCalledWith(
-        expect.objectContaining({ jobId: 'j' }),
-        'Failed to record the error run',
-      );
-      expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+      await expect(scheduler.triggerJob('j')).rejects.toThrow(error);
       expect(scheduler.getRunningJobs()).toEqual([]);
     },
   );

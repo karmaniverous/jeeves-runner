@@ -22,9 +22,8 @@ export interface JobHandlerDeps {
   scheduler: Scheduler;
 }
 
-/** An update field: its DB column and value transform. */
+/** Where an update field goes: its DB column and value transform. */
 interface FieldMapping {
-  input: keyof UpdateJob;
   column: string;
   transform?: (v: unknown) => SQLInputValue;
 }
@@ -33,27 +32,26 @@ interface FieldMapping {
 const jsonOrNull = (v: unknown): SQLInputValue =>
   v ? JSON.stringify(v) : null;
 
-/** Update body field to DB column. */
-const FIELD_MAP: readonly FieldMapping[] = [
-  { input: 'name', column: 'name' },
-  { input: 'schedule', column: 'schedule' },
-  { input: 'script', column: 'script' },
-  { input: 'source_type', column: 'source_type' },
-  { input: 'type', column: 'type' },
-  {
-    input: 'timeout_seconds',
+/** Update body field to DB column. The type refuses a field left out. */
+const FIELD_MAP: Record<keyof UpdateJob, FieldMapping> = {
+  name: { column: 'name' },
+  schedule: { column: 'schedule' },
+  script: { column: 'script' },
+  source_type: { column: 'source_type' },
+  type: { column: 'type' },
+  timeout_seconds: {
     column: 'timeout_ms',
     transform: (v) => (v as number) * 1000,
   },
-  { input: 'overlap_policy', column: 'overlap_policy' },
-  { input: 'enabled', column: 'enabled', transform: (v) => (v ? 1 : 0) },
-  { input: 'description', column: 'description' },
-  { input: 'on_failure', column: 'on_failure' },
-  { input: 'on_success', column: 'on_success' },
-  { input: 'output_channel', column: 'output_channel' },
-  { input: 'env', column: 'env', transform: jsonOrNull },
-  { input: 'args', column: 'args', transform: jsonOrNull },
-];
+  overlap_policy: { column: 'overlap_policy' },
+  enabled: { column: 'enabled', transform: (v) => (v ? 1 : 0) },
+  description: { column: 'description' },
+  on_failure: { column: 'on_failure' },
+  on_success: { column: 'on_success' },
+  output_channel: { column: 'output_channel' },
+  env: { column: 'env', transform: jsonOrNull },
+  args: { column: 'args', transform: jsonOrNull },
+};
 
 /** SQLite's extended result code for a PRIMARY KEY violation. */
 export const SQLITE_CONSTRAINT_PRIMARYKEY = 1555;
@@ -152,7 +150,8 @@ export function createJobHandlers(deps: JobHandlerDeps) {
 
       const sets: string[] = [];
       const values: SQLInputValue[] = [];
-      for (const { input, column, transform } of FIELD_MAP) {
+      for (const input of Object.keys(FIELD_MAP) as (keyof UpdateJob)[]) {
+        const { column, transform } = FIELD_MAP[input];
         if (data[input] !== undefined) {
           sets.push(`${column} = ?`);
           values.push(

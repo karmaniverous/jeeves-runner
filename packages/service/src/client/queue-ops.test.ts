@@ -1,7 +1,6 @@
 /**
- * Same-thread tests for queue operations: deduplication, attempt limits,
- * claim ordering, transaction rollback and retry/dead-letter handling.
- * Cross-connection locking (#126) is covered in
+ * Queue operations in one thread: deduplication, attempt limits and
+ * dead-lettering. Locking between connections (#126) is covered in
  * queue-ops.concurrency.test.ts, which runs writers in worker threads.
  */
 

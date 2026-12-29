@@ -1,6 +1,4 @@
-/**
- * Tests for queue and state inspection routes.
- */
+/** The numbers in a queue's status. */
 
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -33,35 +31,27 @@ describe('Queue & State routes', () => {
       },
     },
     async () => {
-      testDb.db
-        .prepare(
-          `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
-        )
-        .run('q1', '{}', 'pending');
-      testDb.db
-        .prepare(
-          `INSERT INTO queue_items (queue_id, payload, status, claimed_at) VALUES (?, ?, ?, datetime('now'))`,
-        )
-        .run('q1', '{}', 'processing');
-      testDb.db
-        .prepare(
-          `INSERT INTO queue_items (queue_id, payload, status) VALUES (?, ?, ?)`,
-        )
-        .run('q1', '{}', 'failed');
+      const insert = testDb.db.prepare(
+        "INSERT INTO queue_items (queue_id, payload, status) VALUES ('q1', '{}', ?)",
+      );
+      // A different number for each state, so that mixing two up shows.
+      for (const status of [
+        'pending',
+        ...['processing', 'processing'],
+        ...['failed', 'failed', 'failed'],
+      ])
+        insert.run(status);
 
       const response = await app.inject({
         method: 'GET',
         url: '/queues/q1/status',
       });
       expect(response.statusCode).toBe(200);
-      const body = JSON.parse(response.body) as {
-        depth: number;
-        claimedCount: number;
-        failedCount: number;
-      };
-      expect(body.depth).toBe(1);
-      expect(body.claimedCount).toBe(1);
-      expect(body.failedCount).toBe(1);
+      expect(response.json()).toMatchObject({
+        depth: 1,
+        claimedCount: 2,
+        failedCount: 3,
+      });
     },
   );
 });

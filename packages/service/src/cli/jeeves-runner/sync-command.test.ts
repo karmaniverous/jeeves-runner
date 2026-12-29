@@ -33,9 +33,9 @@ describe('runSyncCommand', () => {
   };
 
   /** Write a runner config next to the test DB; return its path. */
-  function writeConfig(extra: Record<string, unknown> = {}): string {
+  function writeConfig(): string {
     const path = join(root, 'runner.config.json');
-    writeFileSync(path, JSON.stringify({ dbPath: testDb.dbPath, ...extra }));
+    writeFileSync(path, JSON.stringify({ dbPath: testDb.dbPath }));
     return path;
   }
 
@@ -47,18 +47,14 @@ describe('runSyncCommand', () => {
       }[]
     ).map((r) => r.id);
 
-  /** Run with an in-memory list for whichever scripts dir is selected. */
+  /** Run with an in-memory list. */
   function run(
     options: Parameters<typeof runSyncCommand>[0],
     list: unknown[] = [entry('a')],
-    seenDirs: string[] = [],
   ): number {
     return runSyncCommand(options, {
-      out: out,
-      listRunner: (dir) => {
-        seenDirs.push(dir);
-        return JSON.stringify(list);
-      },
+      out,
+      listRunner: () => JSON.stringify(list),
     });
   }
 

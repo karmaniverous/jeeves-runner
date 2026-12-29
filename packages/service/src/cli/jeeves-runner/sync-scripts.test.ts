@@ -11,20 +11,25 @@ describe('syncJobsFromScriptsDir', () => {
       meta: {
         harm: 'unwanted-run',
         catches:
-          'A sync switches a job back on that somebody had switched off.',
+          'A sync switches a job back on that somebody had switched off, or off when they had switched it on.',
       },
     },
     () => {
-      h.list = [entry('a', { enabled: false })];
+      h.list = [entry('off'), entry('on', { enabled: false })];
       h.sync();
-      expect(row(h.testDb, 'a')?.enabled).toBe(0);
+      const set = h.testDb.db.prepare(
+        'UPDATE jobs SET enabled = ? WHERE id = ?',
+      );
+      set.run(0, 'off');
+      set.run(1, 'on');
 
-      h.testDb.db.prepare('UPDATE jobs SET enabled = 1 WHERE id = ?').run('a');
       const result = h.sync();
 
-      expect(row(h.testDb, 'a')?.enabled).toBe(1);
+      expect(row(h.testDb, 'off')?.enabled).toBe(0);
+      expect(row(h.testDb, 'on')?.enabled).toBe(1);
       expect(result.details.enabledDrift).toEqual([
-        { id: 'a', source: false, stored: true, reset: false },
+        { id: 'off', source: true, stored: false, reset: false },
+        { id: 'on', source: false, stored: true, reset: false },
       ]);
     },
   );
