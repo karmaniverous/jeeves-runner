@@ -6,7 +6,7 @@
 
 import type { DatabaseSync } from 'node:sqlite';
 
-import type { Logger } from 'pino';
+import { pino } from 'pino';
 import { vi } from 'vitest';
 
 import type { Notifier } from '../notify/slack.js';
@@ -29,9 +29,13 @@ export const DEFAULT_EXECUTION_RESULT: ExecutionResult = {
   stderrTail: '',
 };
 
-/** Create a mock logger with vi.fn() stubs. */
+/** A silent logger whose calls can be checked. */
 function createMockLogger() {
-  return { info: vi.fn(), warn: vi.fn(), error: vi.fn() };
+  const logger = pino({ level: 'silent' });
+  vi.spyOn(logger, 'info');
+  vi.spyOn(logger, 'warn');
+  vi.spyOn(logger, 'error');
+  return logger;
 }
 
 /** Create standard scheduler test mocks. */
@@ -84,6 +88,6 @@ export function createTestScheduler(
     executor: mocks.executorMock,
     notifier: mocks.notifier,
     config: createTestConfig(configOverrides),
-    logger: mocks.logger as unknown as Logger,
+    logger: mocks.logger,
   });
 }

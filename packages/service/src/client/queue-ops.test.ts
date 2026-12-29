@@ -10,16 +10,6 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createTestDb, type TestDb } from '../test-utils/db.js';
 import { createQueueOps, type QueueOps } from './queue-ops.js';
 
-interface ItemRow {
-  status: string;
-  attempts: number;
-  max_attempts: number;
-  dedup_key: string | null;
-  error: string | null;
-  claimed_at: string | null;
-  finished_at: string | null;
-}
-
 describe('createQueueOps', () => {
   let testDb: TestDb;
   let ops: QueueOps;
@@ -38,12 +28,15 @@ describe('createQueueOps', () => {
       .run(id, id, dedupExpr, dedupScope, maxAttempts);
   }
 
-  function item(id: number): ItemRow {
-    return testDb.db
+  /** One stored queue item. */
+  function item(id: number) {
+    const row = testDb.db
       .prepare(
         'SELECT status, attempts, max_attempts, dedup_key, error, claimed_at, finished_at FROM queue_items WHERE id = ?',
       )
-      .get(id) as unknown as ItemRow;
+      .get(id);
+    if (!row) throw new Error(`No item ${String(id)}`);
+    return row;
   }
 
   beforeEach(() => {

@@ -65,7 +65,7 @@ export function createRunHandlers(
             (SELECT started_at FROM runs WHERE job_id = j.id ORDER BY started_at DESC LIMIT 1) as last_run
            FROM jobs j`,
         )
-        .all() as unknown as JobListRow[];
+        .all() as JobListRow[];
       return { status: 200, body: { jobs: rows } } as const;
     },
 
@@ -82,10 +82,7 @@ export function createRunHandlers(
         .prepare(
           'SELECT * FROM runs WHERE job_id = ? ORDER BY started_at DESC LIMIT ?',
         )
-        .all(
-          params.id,
-          query.limit ?? DEFAULT_RUNS_LIMIT,
-        ) as unknown as RunRow[];
+        .all(params.id, query.limit ?? DEFAULT_RUNS_LIMIT) as RunRow[];
       return { status: 200, body: { runs } } as const;
     },
   });

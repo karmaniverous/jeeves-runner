@@ -1,6 +1,5 @@
 /** A job is scheduled again after it fired. */
 
-import type { Logger } from 'pino';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createTestDb } from '../test-utils/db.js';
@@ -43,7 +42,7 @@ describe('cron-registry reconciliation', () => {
         executor: mocks.executorMock,
         notifier: mocks.notifier,
         config: createTestConfig(),
-        logger: mocks.logger as unknown as Logger,
+        logger: mocks.logger,
       });
 
       scheduler.start();

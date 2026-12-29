@@ -5,11 +5,11 @@
  * @module
  */
 
+import type { JobRow } from '@karmaniverous/jeeves-runner-core';
 import type { Logger } from 'pino';
 
 import type { Notifier } from '../notify/slack.js';
 import type { RunnerConfig } from '../schemas/config.js';
-import type { JobRow } from './cron-registry.js';
 
 /** Scheduler alert helpers. */
 export interface SchedulerAlerts {

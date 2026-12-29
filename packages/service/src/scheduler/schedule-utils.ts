@@ -46,7 +46,7 @@ function tryParseRRStack(schedule: string): RRStackOptions | null {
 
     // Already valid RRStack format (has rules array)
     if (Array.isArray(obj.rules)) {
-      return obj as unknown as RRStackOptions;
+      return parsed as RRStackOptions;
     }
 
     // Flat convenience format: { freq, timezone, interval?, byhour?, ... }
@@ -59,7 +59,7 @@ function tryParseRRStack(schedule: string): RRStackOptions | null {
     }
 
     // Unknown JSON object shape — pass through and let RRStack validate
-    return obj as unknown as RRStackOptions;
+    return parsed as RRStackOptions;
   } catch {
     return null;
   }
