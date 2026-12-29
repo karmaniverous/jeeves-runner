@@ -22,12 +22,12 @@ describe('Job state, script and field routes', () => {
   });
 
   it(
-    'POST /jobs should accept output_channel, env, and args',
+    'POST /jobs should save what it is given',
     {
       meta: {
         harm: 'silent-failure',
         catches:
-          'A new job is saved without its arguments or env settings, with a reply that says it worked.',
+          'A new job is saved without its arguments or env settings, or switched on although it was created off, with a reply that says it worked.',
       },
     },
     async () => {
@@ -42,18 +42,23 @@ describe('Job state, script and field routes', () => {
           output_channel: 'C123CHAN',
           env: { CUSTOMER: 'vc', MODE: 'live' },
           args: ['--verbose', '--dry-run'],
+          enabled: false,
         },
       });
 
       expect(response.statusCode).toBe(201);
 
       const job = testDb.db
-        .prepare('SELECT output_channel, env, args FROM jobs WHERE id = ?')
+        .prepare(
+          'SELECT enabled, output_channel, env, args FROM jobs WHERE id = ?',
+        )
         .get('full-job') as {
+        enabled: number;
         output_channel: string | null;
         env: string | null;
         args: string | null;
       };
+      expect(job.enabled).toBe(0);
       expect(job.output_channel).toBe('C123CHAN');
       expect(JSON.parse(job.env!)).toEqual({ CUSTOMER: 'vc', MODE: 'live' });
       expect(JSON.parse(job.args!)).toEqual(['--verbose', '--dry-run']);
@@ -110,12 +115,12 @@ describe('Job state, script and field routes', () => {
   );
 
   it(
-    'saves a disable and a new script path',
+    'saves a disable, a new script path and an enable',
     {
       meta: {
         harm: 'silent-failure',
         catches:
-          'Switching a job off, or giving it another script, changes nothing, with a reply that says it worked.',
+          'Switching a job off or on, or giving it another script, changes nothing, with a reply that says it worked.',
       },
     },
     async () => {
@@ -135,6 +140,40 @@ describe('Job state, script and field routes', () => {
       expect(
         testDb.db.prepare('SELECT enabled, script FROM jobs').get(),
       ).toEqual({ enabled: 0, script: '/new.js' });
+
+      await app.inject({ method: 'PATCH', url: '/jobs/j/enable' });
+      expect(testDb.db.prepare('SELECT enabled FROM jobs').get()).toEqual({
+        enabled: 1,
+      });
+    },
+  );
+
+  it(
+    'DELETE /jobs/:id deletes that job and its runs only',
+    {
+      meta: {
+        harm: 'data-loss',
+        catches: 'Deleting a job deletes other jobs or their run history.',
+      },
+    },
+    async () => {
+      testDb.db.exec(`
+        INSERT INTO jobs (id, name, schedule, script) VALUES
+          ('a', 'A', '0 0 * * *', '/a.js'), ('b', 'B', '0 0 * * *', '/b.js'),
+          ('c', 'C', '0 0 * * *', '/c.js');
+        INSERT INTO runs (job_id, status) VALUES ('a', 'ok'), ('b', 'ok'), ('c', 'ok');
+      `);
+
+      await app.inject({ method: 'DELETE', url: '/jobs/b' });
+
+      expect(testDb.db.prepare('SELECT id FROM jobs').all()).toEqual([
+        { id: 'a' },
+        { id: 'c' },
+      ]);
+      expect(testDb.db.prepare('SELECT job_id FROM runs').all()).toEqual([
+        { job_id: 'a' },
+        { job_id: 'c' },
+      ]);
     },
   );
 });

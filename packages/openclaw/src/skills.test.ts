@@ -1,27 +1,27 @@
-/**
- * Every shipped SKILL.md must carry name + description frontmatter.
- *
- * @module skills.test
- */
+/** OpenClaw can load every shipped skill. */
 
 import { readdirSync, readFileSync } from 'node:fs';
 
 import { validateSkillFrontmatter } from '@karmaniverous/jeeves';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 
-const skillsDir = new URL('../skills/', import.meta.url);
-const skills = readdirSync(skillsDir);
-
-describe('shipped skills', () => {
-  it('ships at least one skill', () => {
-    expect(skills.length).toBeGreaterThan(0);
-  });
-
-  it.each(skills)('%s has valid frontmatter', (skill) => {
-    const content = readFileSync(
-      new URL(`${skill}/SKILL.md`, skillsDir),
-      'utf-8',
-    );
-    expect(() => validateSkillFrontmatter(content)).not.toThrow();
-  });
-});
+it(
+  'ships only skills with valid frontmatter',
+  {
+    meta: {
+      harm: 'silent-failure',
+      catches:
+        'A skill loses its name or description, so OpenClaw leaves it out.',
+    },
+  },
+  () => {
+    const skills = new URL('../skills/', import.meta.url);
+    const names = readdirSync(skills);
+    expect(names).not.toEqual([]);
+    for (const name of names) {
+      validateSkillFrontmatter(
+        readFileSync(new URL(`${name}/SKILL.md`, skills), 'utf8'),
+      );
+    }
+  },
+);

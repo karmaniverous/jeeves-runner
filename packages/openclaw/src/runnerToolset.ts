@@ -26,7 +26,8 @@ const QUEUE_NAME = { inputAliases: { name: 'queueName' } } as const;
 
 /**
  * The runner's own entries exposed as tools, with their settings. Every
- * catalog entry but the three standard ones (built by the toolset itself).
+ * catalog entry but the three standard ones (built by the toolset itself);
+ * the type refuses one left out.
  * `triggerJob` waits for the job to finish, so its tool waits up to
  * `TRIGGER_TIMEOUT_MS` (30 min, DD#79) instead of jeeves' 120 s.
  */
@@ -47,8 +48,9 @@ export const RUNNER_TOOLS = {
   listNamespaces: true,
   queryState: true,
   queryCollection: true,
-} as const satisfies Partial<
-  Record<RunnerEntryName, true | CatalogToolSelection>
+} as const satisfies Record<
+  Exclude<RunnerEntryName, 'status' | 'config' | 'configApply'>,
+  true | CatalogToolSelection
 >;
 
 /**

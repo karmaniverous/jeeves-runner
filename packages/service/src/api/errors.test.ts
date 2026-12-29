@@ -1,4 +1,4 @@
-/** Error replies through the real routes: an id already in use, and a failed trigger whose cause is logged, never sent. */
+/** Error replies through the real routes: an id already in use or unknown, a schedule that can't be read, and a failed trigger whose cause is logged, never sent. */
 
 import { STATUS_CODES } from 'node:http';
 import { Writable } from 'node:stream';
@@ -24,8 +24,6 @@ beforeEach(async () => {
   ({ testDb, app, scheduler } = await createRouteTestHarness());
   testDb.db.exec(`
     INSERT INTO jobs (id, name, schedule, script) VALUES ('alpha', 'Alpha', '0 0 * * *', '/a.js');
-    INSERT INTO queue_items (queue_id, payload, status) VALUES ('broken', 'not json', 'pending');
-    INSERT INTO state (namespace, key, value) VALUES ('ns', 'k', 'v');
   `);
 });
 
@@ -86,6 +84,54 @@ describe('RUNNER_JOB_EXISTS (409)', () => {
         testDb.db.prepare("SELECT name FROM jobs WHERE id = 'alpha'").get(),
       ).toEqual({ name: 'Alpha' });
       expect(scheduler.reconcileNowMock).not.toHaveBeenCalled();
+    },
+  );
+});
+
+describe('RUNNER_JOB_NOT_FOUND (404)', () => {
+  it.each([
+    ['PATCH', '/jobs/nope', { enabled: false }],
+    ['DELETE', '/jobs/nope', undefined],
+    ['PATCH', '/jobs/nope/disable', undefined],
+    ['PUT', '/jobs/nope/script', { script: '/n.js' }],
+  ] as const)(
+    '%s %s refuses an unknown id',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'Switching off, deleting or changing a job under a mistyped id reports success, and the real job goes on as before.',
+      },
+    },
+    async (method, url, payload) => {
+      expect(await send(method, url, payload)).toMatchObject({
+        status: 404,
+        body: { code: 'RUNNER_JOB_NOT_FOUND' },
+      });
+    },
+  );
+});
+
+describe('RUNNER_INVALID_SCHEDULE (400)', () => {
+  it.each([
+    ['POST', '/jobs', { id: 'new', name: 'New', script: '/n.js' }],
+    ['PATCH', '/jobs/alpha', {}],
+  ] as const)(
+    "%s %s refuses a schedule that can't be read",
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A job is saved with a schedule that never fires, with a reply that says it worked.',
+      },
+    },
+    async (method, url, payload) => {
+      expect(
+        await send(method, url, { ...payload, schedule: 'every so often' }),
+      ).toMatchObject({
+        status: 400,
+        body: { code: 'RUNNER_INVALID_SCHEDULE' },
+      });
     },
   );
 });
