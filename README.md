@@ -390,7 +390,7 @@ process.on('SIGTERM', () => runner.stop());
 
 ## Configuration Reference
 
-Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is auto-migrated).
+Config file: `jeeves-runner/config.json`.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -454,7 +454,6 @@ jeeves-runner is one component of a four-part platform:
 - ✅ Monorepo restructure complete
 - ✅ Component SDK adoption (`createServiceCli`, `createPluginToolset`)
 - ✅ Standard `/status`, `/config`, `/config/apply` endpoints
-- ✅ Config path migration (`jeeves-runner.config.json` to `jeeves-runner/config.json`)
 - ✅ Build-time version injection via `@rollup/plugin-replace`
 - ✅ Client utility modules (`run-script`, `runner-client`, `fs-utils`, `shell`, `google-auth`, `spawn-worker`, `slack-workspace`)
 

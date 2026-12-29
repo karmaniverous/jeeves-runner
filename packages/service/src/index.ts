@@ -79,9 +79,6 @@ export type { Maintenance, MaintenanceConfig } from './db/maintenance.js';
 export { createMaintenance } from './db/maintenance.js';
 export { runMigrations } from './db/migrations.js';
 
-// Config migration
-export { migrateConfig } from './lib/migrate-config.js';
-
 // Client utilities (runner-specific; general utilities moved to @karmaniverous/jeeves)
 export { getRunnerClient } from './client/runner-client.js';
 export type { DispatchOptions, DispatchResult } from './client/spawn-worker.js';
