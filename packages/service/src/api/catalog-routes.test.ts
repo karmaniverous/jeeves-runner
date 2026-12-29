@@ -1,6 +1,4 @@
-/**
- * Catalog wiring of the service (DD#87, DD#88, DD#93): `GET /openapi.json` served without auth, strict response validation, row schemas that match the migrated tables column for column, and the job-age helper.
- */
+/** The age of a queue item, whatever the machine's time zone. */
 
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

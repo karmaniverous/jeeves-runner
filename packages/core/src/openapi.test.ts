@@ -1,7 +1,4 @@
-/**
- * @module openapi.test
- * The committed OpenAPI document (DD#93): in step with `RUNNER_CATALOG` (drift), a valid OpenAPI 3.1 document with one operation per entry and no security, carrying the core version, exported and rebuilt on release; and core stays free of Fastify.
- */
+/** The committed OpenAPI document matches `RUNNER_CATALOG`, is rebuilt on release, and core stays free of Fastify. */
 
 import { readFileSync } from 'node:fs';
 

@@ -1,7 +1,4 @@
-/**
- * In-process tests for the `sync-jobs` command: source selection, flag
- * conflicts, exit codes and the end-to-end jeeves-scripts path.
- */
+/** Exit codes of `sync-jobs` when a script, or the whole list, can't be read. */
 
 import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -97,6 +94,28 @@ describe('runSyncCommand', () => {
 
       expect(code).toBe(1);
       expect(jobIds()).toEqual(['good']);
+    },
+  );
+
+  it(
+    'exits 1 and leaves every job switched on when the scripts cannot be listed',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A sync that cannot list the scripts switches every job off, or reports success.',
+      },
+    },
+    () => {
+      const options = { config: writeConfig(), scriptsDir: 's', prune: true };
+      expect(run(options)).toBe(0);
+
+      const code = runSyncCommand(options, { out, listRunner: () => '' });
+
+      expect(code).toBe(1);
+      expect(testDb.db.prepare('SELECT id, enabled FROM jobs').all()).toEqual([
+        { id: 'a', enabled: 1 },
+      ]);
     },
   );
 });

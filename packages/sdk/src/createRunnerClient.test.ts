@@ -1,7 +1,4 @@
-/**
- * @module createRunnerClient.test
- * The client against a stub fetch: one method per catalog entry, invalid input refused before sending, per-call and per-entry timeouts (30 min for `triggerJob`), the raw error body kept, no retries. End-to-end runs against the real service live in the service package (`sdk-integration.test.ts`).
- */
+/** How long the client waits for the runner: 30 minutes for `triggerJob`. */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 

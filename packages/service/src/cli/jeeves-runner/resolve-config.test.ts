@@ -1,8 +1,4 @@
-/**
- * Tests for CLI config resolution (DD#81, #122): root precedence, `-c`,
- * the standard `{configRoot}/jeeves-runner/config.json` location, and the
- * refusal when no config exists.
- */
+/** Which config file a CLI command uses: `-c` first, and a refusal when there is none (#122). */
 
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,7 +6,7 @@ import { join, resolve } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resolveRunnerConfig } from './resolve-config.js';
+import { ConfigNotFoundError, resolveRunnerConfig } from './resolve-config.js';
 
 describe('resolveRunnerConfig', () => {
   let root: string;
@@ -58,6 +54,22 @@ describe('resolveRunnerConfig', () => {
       expect(resolved.configPath).toBe(explicit);
       // A relative dbPath still resolves against the cwd (§5 Backlog).
       expect(resolved.dbPath).toBe(resolve('explicit.sqlite'));
+    },
+  );
+
+  it(
+    'refuses when there is no config',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A command that finds no config writes to a new, empty database and reports success.',
+      },
+    },
+    () => {
+      expect(() => resolveRunnerConfig({ configRoot: root })).toThrow(
+        ConfigNotFoundError,
+      );
     },
   );
 });

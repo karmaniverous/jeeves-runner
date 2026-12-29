@@ -1,8 +1,4 @@
-/**
- * Tests that the config API never returns a secret (#140): `GET /config`,
- * whole or by JSONPath, redacts `gatewayApiKey`; `POST /config/apply`
- * redacts what it returns and refuses the marker written back.
- */
+/** The config API never returns a secret (#140). */
 
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -94,8 +94,11 @@ describe('Runner', () => {
     },
   );
 
-  it(
-    'should use getBindAddress when available',
+  it.each([
+    { from: 'the platform', bind: '127.0.0.2', host: '0.0.0.0', port: 18784 },
+    { from: 'its own config', bind: null, host: '127.0.0.2', port: 18785 },
+  ])(
+    'listens only on the address set in $from',
     {
       meta: {
         harm: 'access',
@@ -103,24 +106,23 @@ describe('Runner', () => {
           'The API, which needs no sign-in, listens on an address other than the configured one.',
       },
     },
-    async () => {
-      mockBindAddress = '127.0.0.1';
-
-      const { getBindAddress } = await import('@karmaniverous/jeeves');
-
+    async ({ bind, host, port }) => {
+      mockBindAddress = bind;
       const runner = (await import('./runner.js')).createRunner(
-        testConfig(testDb.dbPath, 18784),
+        { ...testConfig(testDb.dbPath, port), host },
         { logger: pino({ level: 'silent' }) },
       );
 
       await runner.start();
+      const url = (address: string) =>
+        `http://${address}:${String(port)}/status`;
 
-      expect(getBindAddress).toHaveBeenCalledWith('runner');
-
-      const response = await fetch('http://127.0.0.1:18784/status');
-      expect(response.status).toBe(200);
-
-      await runner.stop();
+      try {
+        expect((await fetch(url('127.0.0.2'))).status).toBe(200);
+        await expect(fetch(url('127.0.0.1'))).rejects.toThrow();
+      } finally {
+        await runner.stop();
+      }
     },
   );
 });

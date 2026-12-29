@@ -76,6 +76,33 @@ describe('Session executor', () => {
     vi.clearAllMocks();
   });
 
+  it(
+    'records a session that could not be started as an error',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A session job is recorded as ok although the gateway is down, so nobody is alerted.',
+      },
+    },
+    async () => {
+      const mockGateway: GatewayClient = {
+        spawnSession: vi.fn().mockRejectedValue(new Error('refused')),
+        isSessionComplete: vi.fn(),
+        getSessionInfo: vi.fn(),
+        getSessionHistory: vi.fn(),
+      };
+
+      const result = await executeSession({
+        script: 'Summarise the day',
+        jobId: 'session-job',
+        gatewayClient: mockGateway,
+      });
+
+      expect(result).toMatchObject({ status: 'error', error: 'refused' });
+    },
+  );
+
   it('handles timeout', async () => {
     const mockGateway: GatewayClient = {
       spawnSession: vi.fn().mockResolvedValue({

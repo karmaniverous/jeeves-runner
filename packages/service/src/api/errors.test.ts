@@ -1,6 +1,4 @@
-/**
- * The runner error contract through the real routes (DD#96, #136): every `RUNNER_*` code answers with its exact body and core's status, library errors a caller should see are mapped, anything else is a masked 500 with no code (catalog and non-catalog routes alike), and a trigger failure's cause is logged, never sent.
- */
+/** Error replies through the real routes: an id already in use, and a failed trigger whose cause is logged, never sent. */
 
 import { STATUS_CODES } from 'node:http';
 import { Writable } from 'node:stream';

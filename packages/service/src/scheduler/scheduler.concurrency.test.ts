@@ -1,7 +1,4 @@
-/**
- * Tests for scheduled runs dropped at maxConcurrency (#113, DD#73) and for
- * notification channel fallback (DD#77).
- */
+/** Scheduled runs dropped at maxConcurrency (#113, DD#73). */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 

@@ -1,5 +1,5 @@
 /**
- * A run whose execution throws (instead of returning a result) is finished as an `error` run with the thrown message, so a manual trigger answered `RUNNER_TRIGGER_FAILED` (DD#96) leaves its cause on the run; the throw still reaches the caller, the slot is freed, and the run is alerted like any other error run to the job's `on_failure`, else `notifications.defaultOnFailure` (#137). Neither a failure to record the run nor a failed alert hides the original error.
+ * Failed runs: one that finishes with an error, one whose execution throws (#137), and one whose error can't be recorded.
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,7 +9,9 @@ import { createTestDb, type TestDb } from '../test-utils/db.js';
 import {
   createSchedulerMocks,
   createTestScheduler,
+  DEFAULT_EXECUTION_RESULT,
 } from '../test-utils/scheduler.js';
+import type { ExecutionResult } from './executor.js';
 
 let testDb: TestDb;
 
@@ -47,6 +49,52 @@ const runsOf = (id: string) =>
       'SELECT status, error, exit_code, finished_at IS NOT NULL AS finished FROM runs WHERE job_id = ? ORDER BY id',
     )
     .all(id);
+
+describe('a run that finishes with an error', () => {
+  it(
+    "runs with the job's args and env, is recorded and is alerted",
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A job runs without its arguments or env settings, or fails without a record or an alert.',
+      },
+    },
+    async () => {
+      addJob('j', 'script', 'C-JOB');
+      testDb.db
+        .prepare('UPDATE jobs SET args = ?, env = ? WHERE id = ?')
+        .run('["--live"]', '{"CUSTOMER":"vc"}', 'j');
+      const mocks = createSchedulerMocks();
+      const failed: ExecutionResult = {
+        ...DEFAULT_EXECUTION_RESULT,
+        status: 'error',
+        exitCode: 1,
+        error: 'Exit code 1',
+      };
+      mocks.executorMock.mockResolvedValueOnce(failed);
+
+      await createTestScheduler(testDb.db, mocks).triggerJob('j');
+
+      expect(mocks.executorMock).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({
+          jobArgs: ['--live'],
+          jobEnv: { CUSTOMER: 'vc' },
+        }),
+      );
+      expect(runsOf('j')).toEqual([
+        { status: 'error', error: 'Exit code 1', exit_code: 1, finished: 1 },
+      ]);
+      expect(mocks.dispatchResultMock).toHaveBeenCalledExactlyOnceWith(
+        failed,
+        'Job j',
+        null,
+        'C-JOB',
+        mocks.logger,
+      );
+    },
+  );
+});
 
 describe('a run whose execution throws', () => {
   it(

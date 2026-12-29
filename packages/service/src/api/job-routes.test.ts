@@ -1,6 +1,4 @@
-/**
- * Tests for job CRUD routes (POST, PATCH, DELETE).
- */
+/** `PATCH /jobs/:id` leaves omitted fields as they were (#114). */
 
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';

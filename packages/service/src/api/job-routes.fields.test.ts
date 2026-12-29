@@ -1,6 +1,4 @@
-/**
- * Tests for job enable/disable, script update and per-job field routes.
- */
+/** What the job routes save. */
 
 import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -63,12 +61,12 @@ describe('Job state, script and field routes', () => {
   );
 
   it(
-    'PATCH /jobs/:id should update output_channel, env, and args',
+    'PATCH /jobs/:id should save what it is given',
     {
       meta: {
         harm: 'silent-failure',
         catches:
-          "A change to a job's arguments or env settings is dropped, with a reply that says it worked.",
+          'A change to a job, such as its schedule or switching it off, is dropped, with a reply that says it worked.',
       },
     },
     async () => {
@@ -86,21 +84,57 @@ describe('Job state, script and field routes', () => {
           output_channel: 'C456CHAN',
           env: { KEY: 'value' },
           args: ['--flag'],
+          schedule: '0 5 * * *',
+          enabled: false,
         },
       });
 
       expect(response.statusCode).toBe(200);
 
       const job = testDb.db
-        .prepare('SELECT output_channel, env, args FROM jobs WHERE id = ?')
+        .prepare(
+          'SELECT output_channel, env, args, schedule, enabled FROM jobs WHERE id = ?',
+        )
         .get('patch-fields') as {
         output_channel: string | null;
         env: string | null;
         args: string | null;
+        schedule: string;
+        enabled: number;
       };
+      expect(job).toMatchObject({ schedule: '0 5 * * *', enabled: 0 });
       expect(job.output_channel).toBe('C456CHAN');
       expect(JSON.parse(job.env!)).toEqual({ KEY: 'value' });
       expect(JSON.parse(job.args!)).toEqual(['--flag']);
+    },
+  );
+
+  it(
+    'saves a disable and a new script path',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'Switching a job off, or giving it another script, changes nothing, with a reply that says it worked.',
+      },
+    },
+    async () => {
+      testDb.db
+        .prepare(
+          "INSERT INTO jobs (id, name, schedule, script) VALUES ('j', 'J', '0 0 * * *', '/old.js')",
+        )
+        .run();
+
+      await app.inject({ method: 'PATCH', url: '/jobs/j/disable' });
+      await app.inject({
+        method: 'PUT',
+        url: '/jobs/j/script',
+        payload: { script: '/new.js' },
+      });
+
+      expect(
+        testDb.db.prepare('SELECT enabled, script FROM jobs').get(),
+      ).toEqual({ enabled: 0, script: '/new.js' });
     },
   );
 });

@@ -1,8 +1,4 @@
-/**
- * `sync-jobs --dry-run` opens the database read-only (DD#82, #123): it never
- * creates the file or its directory, never migrates, and leaves an existing
- * database byte-identical, sidecars included.
- */
+/** `sync-jobs --dry-run` changes no file of a live database (DD#82, #123). */
 
 import {
   mkdtempSync,

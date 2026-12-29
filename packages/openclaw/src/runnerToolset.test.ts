@@ -1,6 +1,4 @@
-/**
- * Tests for the runner toolset (#134): every tool from `createPluginToolset`, named by the catalog convention, with the runner's aliases and `triggerJob`'s 30-minute timeout.
- */
+/** How long a tool waits for the runner: 30 minutes for `triggerJob`. */
 
 import {
   DEFAULT_FETCH_TIMEOUT_MS,

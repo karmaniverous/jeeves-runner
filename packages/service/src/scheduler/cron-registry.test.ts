@@ -1,7 +1,4 @@
-/**
- * Tests for cron-registry reconciliation behavior.
- * Validates that rrstack jobs are correctly re-armed after reconciliation.
- */
+/** A job is scheduled again after it fired. */
 
 import type { Logger } from 'pino';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

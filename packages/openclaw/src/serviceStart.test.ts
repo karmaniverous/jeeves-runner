@@ -1,8 +1,4 @@
-/**
- * Tests for the service start command `runner_service install` registers: absolute node and CLI paths, global roots tried as jeeves tries them (`JEEVES_GLOBAL_ROOT` alone, else the Node prefix, then `npm root -g`), and a refusal naming the roots tried instead of a service that can't start.
- *
- * @module serviceStart.test
- */
+/** Installing the service is refused when the runner is not installed. */
 
 import { posix } from 'node:path';
 

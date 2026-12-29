@@ -1,10 +1,4 @@
-/**
- * Registration tests against the real core: registration never requires
- * `configRoot`; only tools that read it report a clear error until it
- * resolves, and HTTP-only tools keep working without it.
- *
- * @module index.test
- */
+/** The tools the plugin declares are the ones it registers. */
 
 import { readFileSync } from 'node:fs';
 
