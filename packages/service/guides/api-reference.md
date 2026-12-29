@@ -47,7 +47,7 @@ Returns service status with version and health metrics.
 | `uptime` | `number` | Process uptime in seconds |
 | `status` | `string` | Service status (`"ok"`) |
 | `health.totalJobs` | `number` | Total registered jobs |
-| `health.running` | `number` | Currently executing jobs |
+| `health.running` | `number` | Runs in progress |
 | `health.failedRegistrations` | `number` | Jobs that failed cron registration |
 | `health.okLastHour` | `number` | Successful runs in the last hour |
 | `health.errorsLastHour` | `number` | Failed/timed-out runs in the last hour |

@@ -117,7 +117,7 @@ export const executionResultSchema = z.object({
 export const runnerHealthSchema = z.object({
   /** Number of jobs. */
   totalJobs: z.number().int(),
-  /** Jobs running now. */
+  /** Runs in progress. */
   running: z.number().int(),
   /** Jobs whose schedule failed to register. */
   failedRegistrations: z.number().int(),

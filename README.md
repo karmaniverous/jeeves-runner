@@ -350,7 +350,7 @@ See the [Script Helper Utilities Guide](packages/service/guides/script-helpers.m
 
 ### Concurrency
 
-A global semaphore limits concurrent jobs (default: 4, configurable via `maxConcurrency`). A scheduled run that fires while the limit is reached is not executed: it is recorded as a `skipped` run (error `max_concurrency: ...`) and alerted to the job's `on_failure` channel, falling back to `notifications.defaultOnFailure`. It is not retried. Manual triggers at the limit return an error to the caller. A run that starts but whose execution throws (for example a session job with no gateway configured) is recorded as an `error` run with the thrown message and alerted like any other failed run.
+A global semaphore limits concurrent runs (default: 4, configurable via `maxConcurrency`). A scheduled run that fires while the limit is reached is not executed: it is recorded as a `skipped` run (error `max_concurrency: ...`) and alerted to the job's `on_failure` channel, falling back to `notifications.defaultOnFailure`. It is not retried. Manual triggers at the limit return an error to the caller. A run that starts but whose execution throws (for example a session job with no gateway configured) is recorded as an `error` run with the thrown message and alerted like any other failed run.
 
 ### Notifications
 
@@ -397,7 +397,7 @@ Config file: `jeeves-runner/config.json`.
 | `port` | number | `1937` | HTTP API port |
 | `host` | string | `0.0.0.0` | Bind address for the HTTP server |
 | `dbPath` | string | `./data/runner.sqlite` | SQLite database path. A relative path resolves against the working directory, not the config file's directory, so prefer an absolute path; the CLI prints the resolved path as `Database:` |
-| `maxConcurrency` | number | `4` | Max concurrent jobs |
+| `maxConcurrency` | number | `4` | Max concurrent runs; two runs of one job count as two |
 | `runRetentionDays` | number | `30` | Days to keep run history |
 | `stateCleanupIntervalMs` | number | `3600000` | State cleanup interval (ms) |
 | `reconcileIntervalMs` | number | `60000` | Job reconciliation interval (ms) |
