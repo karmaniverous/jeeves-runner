@@ -356,7 +356,7 @@ A global semaphore limits concurrent jobs (default: 4, configurable via `maxConc
 
 Slack notifications are sent via direct HTTP POST to `chat.postMessage` (no SDK dependency):
 
-- **Failure:** `⚠️ *Job Name* failed (12.3s): error message`
+- **Failure:** `❌ *Job Name* failed (12.3s): error message`
 - **Success:** `✅ *Job Name* completed (3.4s)`
 
 Notifications require a Slack bot token (file path in config). Each job can override the default notification channels. A message that can't be sent, or that Slack refuses, is not retried: the runner's log has the error, with Slack's reason.
