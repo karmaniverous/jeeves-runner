@@ -3,7 +3,15 @@
  */
 
 import { pino } from 'pino';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { TestDb } from '../test-utils/db.js';
 import { createTestDb } from '../test-utils/db.js';
@@ -141,6 +149,33 @@ describe('Maintenance', () => {
       expect(items).toHaveLength(2);
       const payloads = items.map((i) => String(JSON.parse(i.payload)));
       expect(payloads).toEqual(expect.arrayContaining(['recent', 'pending']));
+    },
+  );
+
+  it(
+    'should carry on after a clean-up that fails',
+    {
+      meta: {
+        harm: 'outage',
+        catches:
+          'A periodic clean-up that finds the database locked ends the whole runner.',
+      },
+    },
+    () => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      const maintenance = createMaintenance(
+        testDb.db,
+        { runRetentionDays: 30, stateCleanupIntervalMs: 60_000 },
+        pino({ level: 'silent' }),
+      );
+      maintenance.start();
+      testDb.db.exec('DROP TABLE runs');
+
+      expect(() => vi.advanceTimersByTime(60_000)).not.toThrow();
+      maintenance.stop();
     },
   );
 });

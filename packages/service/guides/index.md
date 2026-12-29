@@ -14,7 +14,7 @@ children:
 # Service Guides
 
 - [Getting Started](./getting-started.md) — Installation, first config, starting the service, and adding jobs.
-- [Configuration](./configuration.md) — Config file schema, defaults, JSON Schema pointer, and auto-migration.
+- [Configuration](./configuration.md) — Config file schema, defaults, and JSON Schema pointer.
 - [Architecture](./architecture.md) — Design principles, scheduler lifecycle, and execution model.
 - [API Reference](./api-reference.md) — HTTP endpoint reference with request/response examples.
 - [CLI Reference](./cli-reference.md) — All CLI commands with flags and usage.
