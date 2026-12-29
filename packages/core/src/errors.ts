@@ -21,7 +21,7 @@
  * - `RUNNER_JOB_NOT_FOUND` (404): no job has the id in the path.
  * - `RUNNER_JOB_EXISTS` (409): `createJob` with an id a job already has.
  * - `RUNNER_MAX_CONCURRENCY` (409): a manual trigger refused because
- *   `maxConcurrency` jobs are running; not recorded as a run (#118).
+ *   `maxConcurrency` runs are in progress; not recorded as a run (#118).
  * - `RUNNER_TRIGGER_FAILED` (500): a manual trigger failed for any other
  *   reason; the cause is in the runner log, and on the run row when the
  *   run had started.

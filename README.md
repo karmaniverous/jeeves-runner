@@ -350,16 +350,16 @@ See the [Script Helper Utilities Guide](packages/service/guides/script-helpers.m
 
 ### Concurrency
 
-A global semaphore limits concurrent jobs (default: 4, configurable via `maxConcurrency`). A scheduled run that fires while the limit is reached is not executed: it is recorded as a `skipped` run (error `max_concurrency: ...`) and alerted to the job's `on_failure` channel, falling back to `notifications.defaultOnFailure`. It is not retried. Manual triggers at the limit return an error to the caller. A run that starts but whose execution throws (for example a session job with no gateway configured) is recorded as an `error` run with the thrown message and alerted like any other failed run.
+A global semaphore limits concurrent runs (default: 4, configurable via `maxConcurrency`). A scheduled run that fires while the limit is reached is not executed: it is recorded as a `skipped` run (error `max_concurrency: ...`) and alerted to the job's `on_failure` channel, falling back to `notifications.defaultOnFailure`. It is not retried. Manual triggers at the limit return an error to the caller. A run that starts but whose execution throws (for example a session job with no gateway configured) is recorded as an `error` run with the thrown message and alerted like any other failed run.
 
 ### Notifications
 
 Slack notifications are sent via direct HTTP POST to `chat.postMessage` (no SDK dependency):
 
-- **Failure:** `⚠️ *Job Name* failed (12.3s): error message`
+- **Failure:** `❌ *Job Name* failed (12.3s): error message`
 - **Success:** `✅ *Job Name* completed (3.4s)`
 
-Notifications require a Slack bot token (file path in config). Each job can override the default notification channels.
+Notifications require a Slack bot token (file path in config). Each job can override the default notification channels. A message that can't be sent, or that Slack refuses, is not retried: the runner's log has the error, with Slack's reason.
 
 ## Maintenance
 
@@ -390,14 +390,14 @@ process.on('SIGTERM', () => runner.stop());
 
 ## Configuration Reference
 
-Config file: `jeeves-runner/config.json` (legacy `jeeves-runner.config.json` is auto-migrated).
+Config file: `jeeves-runner/config.json`.
 
 | Key | Type | Default | Description |
 | --- | --- | --- | --- |
 | `port` | number | `1937` | HTTP API port |
 | `host` | string | `0.0.0.0` | Bind address for the HTTP server |
 | `dbPath` | string | `./data/runner.sqlite` | SQLite database path. A relative path resolves against the working directory, not the config file's directory, so prefer an absolute path; the CLI prints the resolved path as `Database:` |
-| `maxConcurrency` | number | `4` | Max concurrent jobs |
+| `maxConcurrency` | number | `4` | Max concurrent runs; two runs of one job count as two |
 | `runRetentionDays` | number | `30` | Days to keep run history |
 | `stateCleanupIntervalMs` | number | `3600000` | State cleanup interval (ms) |
 | `reconcileIntervalMs` | number | `60000` | Job reconciliation interval (ms) |
@@ -454,7 +454,6 @@ jeeves-runner is one component of a four-part platform:
 - ✅ Monorepo restructure complete
 - ✅ Component SDK adoption (`createServiceCli`, `createPluginToolset`)
 - ✅ Standard `/status`, `/config`, `/config/apply` endpoints
-- ✅ Config path migration (`jeeves-runner.config.json` to `jeeves-runner/config.json`)
 - ✅ Build-time version injection via `@rollup/plugin-replace`
 - ✅ Client utility modules (`run-script`, `runner-client`, `fs-utils`, `shell`, `google-auth`, `spawn-worker`, `slack-workspace`)
 

@@ -2,7 +2,15 @@
  * Failed runs: one that finishes with an error, one whose execution throws (#137), and runs that can't be recorded.
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from 'vitest';
 
 import type { RunnerConfig } from '../schemas/config.js';
 import { createTestDb, type TestDb } from '../test-utils/db.js';
@@ -184,16 +192,32 @@ describe('a run that cannot be recorded', () => {
     },
   );
 
+  it(
+    'is still alerted when it finishes',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches: 'A failed run sends no alert when its end cannot be recorded.',
+      },
+    },
+    async () => {
+      addJob('j', 'script');
+      const mocks = createSchedulerMocks();
+
+      await createTestScheduler(testDb.db, mocks).triggerJob('j');
+
+      expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+    },
+  );
+
   it.each([
     {
       end: 'throws',
       run: () => Promise.reject(new Error('spawn EACCES')),
-      error: 'spawn EACCES',
     },
     {
       end: 'finishes',
       run: () => Promise.resolve(DEFAULT_EXECUTION_RESULT),
-      error: 'database is locked',
     },
   ])(
     'frees its slot when it $end',
@@ -204,14 +228,69 @@ describe('a run that cannot be recorded', () => {
           'A run whose end cannot be recorded keeps its slot, so after a few of them no job runs.',
       },
     },
-    async ({ run, error }) => {
+    async ({ run }) => {
       addJob('j', 'script');
       const mocks = createSchedulerMocks();
       mocks.executorMock.mockImplementationOnce(run);
       const scheduler = createTestScheduler(testDb.db, mocks);
 
-      await expect(scheduler.triggerJob('j')).rejects.toThrow(error);
+      await Promise.allSettled([scheduler.triggerJob('j')]);
       expect(scheduler.getRunningJobs()).toEqual([]);
+    },
+  );
+});
+
+describe('a run whose record cannot be created', () => {
+  beforeEach(() => {
+    testDb.db.exec(
+      "CREATE TRIGGER no_start BEFORE INSERT ON runs BEGIN SELECT RAISE(ABORT, 'database is locked'); END;",
+    );
+  });
+
+  it(
+    'is alerted, since it does not start',
+    {
+      meta: {
+        harm: 'silent-failure',
+        catches:
+          'A scheduled run that cannot start because the database is locked sends no alert.',
+      },
+    },
+    async () => {
+      addJob('j', 'script');
+      const mocks = createSchedulerMocks();
+      const scheduler = createTestScheduler(testDb.db, mocks);
+
+      await expect(scheduler.triggerJob('j')).rejects.toThrow(
+        'database is locked',
+      );
+
+      expect(mocks.dispatchResultMock).toHaveBeenCalledOnce();
+    },
+  );
+
+  it(
+    'is alerted when it was dropped at maxConcurrency',
+    {
+      meta: {
+        harm: 'outage',
+        catches:
+          'A run dropped while the database is locked ends the whole runner, and its alert is lost.',
+      },
+    },
+    async () => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      addJob('j', 'script', 'C-JOB');
+      testDb.db.exec("UPDATE jobs SET schedule = '* * * * *'");
+      const mocks = createSchedulerMocks();
+      createTestScheduler(testDb.db, mocks, { maxConcurrency: 0 }).start();
+
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(mocks.notifyFailureMock).toHaveBeenCalledOnce();
     },
   );
 });

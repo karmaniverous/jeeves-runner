@@ -46,7 +46,7 @@ export interface Scheduler {
   triggerJob(jobId: string): Promise<ExecutionResult>;
   /** Force an immediate reconciliation of job schedules with the database. */
   reconcileNow(): void;
-  /** Get list of currently running job IDs. */
+  /** The job id of each run in progress: a job with two runs is listed twice. */
   getRunningJobs(): string[];
   /** Get list of job IDs that failed to register cron schedules. */
   getFailedRegistrations(): string[];
@@ -78,7 +78,8 @@ export function thrownResult(err: unknown, startedAt: number): ExecutionResult {
  */
 export function createScheduler(deps: SchedulerDeps): Scheduler {
   const { db, executor, notifier, config, logger, gatewayClient } = deps;
-  const runningJobs = new Set<string>();
+  /** Job id by run id: one job can have several runs at once. */
+  const runningRuns = new Map<number, string>();
 
   const cronRegistry = createCronRegistry({
     db,
@@ -124,6 +125,21 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
     }
   }
 
+  /**
+   * Finish a run's record. Never throws: the run is over, so a failure to
+   * record it may neither hide its outcome nor stop its alert.
+   */
+  function recordResult(job: JobRow, runId: number, result: ExecutionResult) {
+    try {
+      runRepository.finishRun(runId, result);
+    } catch (err) {
+      logger.error(
+        { jobId: job.id, runId, status: result.status, err },
+        'Failed to record the finished run',
+      );
+    }
+  }
+
   /** Execute a job: create run record, run script, update record, send notifications. */
   async function runJob(
     job: JobRow,
@@ -155,13 +171,20 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
     }
 
     // Check concurrency limit
-    if (runningJobs.size >= config.maxConcurrency) {
+    if (runningRuns.size >= config.maxConcurrency) {
       logger.warn({ jobId: id }, 'Max concurrency reached, skipping job');
       throw new MaxConcurrencyError();
     }
 
-    runningJobs.add(id);
-    const runId = runRepository.createRun(id, trigger);
+    let runId: number;
+    try {
+      runId = runRepository.createRun(id, trigger);
+    } catch (err) {
+      // The job doesn't run: alert it like any other run that can't start.
+      await notifyResult(job, thrownResult(err, Date.now()));
+      throw err;
+    }
+    runningRuns.set(runId, id);
     logger.info({ jobId: id, runId, trigger, type }, 'Starting job');
 
     try {
@@ -201,26 +224,19 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
         // and alert it like any other error run (#137). Neither a failure to
         // record nor a failed alert may hide the original error.
         const thrown = thrownResult(err, startedAt);
-        try {
-          runRepository.finishRun(runId, thrown);
-        } catch (recordErr) {
-          logger.error(
-            { jobId: id, runId, err: recordErr },
-            'Failed to record the error run',
-          );
-        }
+        recordResult(job, runId, thrown);
         await notifyResult(job, thrown);
         throw err;
       }
 
-      runRepository.finishRun(runId, result);
+      recordResult(job, runId, result);
       logger.info({ jobId: id, runId, status: result.status }, 'Job finished');
 
       await notifyResult(job, result);
 
       return result;
     } finally {
-      runningJobs.delete(id);
+      runningRuns.delete(runId);
     }
   }
 
@@ -229,12 +245,17 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
    * reached (#113, DD#73). Not retried.
    */
   function recordConcurrencySkip(job: JobRow): void {
-    const running = Array.from(runningJobs);
+    const running = Array.from(runningRuns.values());
     const reason = `max_concurrency: ${String(running.length)}/${String(config.maxConcurrency)} running (${running.join(', ')})`;
-    runRepository.recordSkippedRun(job.id, 'schedule', reason);
+    try {
+      runRepository.recordSkippedRun(job.id, 'schedule', reason);
+    } catch (err) {
+      // Thrown further, it would end the process, and the alert would be lost.
+      logger.error({ jobId: job.id, err }, 'Failed to record the skipped run');
+    }
     logger.warn(
       { jobId: job.id, running },
-      'Max concurrency reached, scheduled run skipped and recorded',
+      'Max concurrency reached, scheduled run skipped',
     );
     const channel = resolveChannels(job).onFailure;
     if (channel) {
@@ -247,7 +268,7 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
     const { id, overlap_policy } = job;
 
     // Check overlap policy
-    if (runningJobs.has(id)) {
+    if (Array.from(runningRuns.values()).includes(id)) {
       if (overlap_policy === 'skip') {
         logger.info(
           { jobId: id },
@@ -258,7 +279,7 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
       // 'allow' policy: proceed
     }
 
-    if (runningJobs.size >= config.maxConcurrency) {
+    if (runningRuns.size >= config.maxConcurrency) {
       recordConcurrencySkip(job);
       return;
     }
@@ -313,13 +334,13 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
 
       // Wait for running jobs (with timeout)
       const deadline = Date.now() + config.shutdownGraceMs;
-      while (runningJobs.size > 0 && Date.now() < deadline) {
+      while (runningRuns.size > 0 && Date.now() < deadline) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
 
-      if (runningJobs.size > 0) {
+      if (runningRuns.size > 0) {
         logger.warn(
-          { count: runningJobs.size },
+          { count: runningRuns.size },
           'Forced shutdown with running jobs',
         );
       }
@@ -338,7 +359,7 @@ export function createScheduler(deps: SchedulerDeps): Scheduler {
     },
 
     getRunningJobs(): string[] {
-      return Array.from(runningJobs);
+      return Array.from(runningRuns.values());
     },
 
     getFailedRegistrations(): string[] {

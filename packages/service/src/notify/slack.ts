@@ -5,6 +5,7 @@
  */
 
 import { fetchJson } from '@karmaniverous/jeeves';
+import { z } from 'zod';
 
 /** Notification configuration. */
 export interface NotifyConfig {
@@ -50,13 +51,23 @@ export interface Notifier {
   ): Promise<void>;
 }
 
-/** Post a message to Slack via chat.postMessage API. */
+/** What Slack answers: a refused message comes as HTTP 200 with `ok: false`. */
+const slackReplySchema = z.object({
+  ok: z.boolean(),
+  error: z.string().optional(),
+});
+
+/**
+ * Post a message to Slack via chat.postMessage API.
+ *
+ * @throws Error naming the channel and Slack's reason when Slack refuses it.
+ */
 async function postToSlack(
   token: string,
   channel: string,
   text: string,
 ): Promise<void> {
-  await fetchJson('https://slack.com/api/chat.postMessage', {
+  const reply = await fetchJson('https://slack.com/api/chat.postMessage', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -64,6 +75,12 @@ async function postToSlack(
     },
     body: JSON.stringify({ channel, text }),
   });
+  const { ok, error } = slackReplySchema.parse(reply);
+  if (!ok) {
+    throw new Error(
+      `Slack refused the message to ${channel}: ${error ?? 'no reason given'}`,
+    );
+  }
 }
 
 /**
