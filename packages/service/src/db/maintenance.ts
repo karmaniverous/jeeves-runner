@@ -104,7 +104,14 @@ export function createMaintenance(
       // Run immediately on startup
       runAll();
       // Then run periodically
-      interval = setInterval(runAll, config.stateCleanupIntervalMs);
+      interval = setInterval(() => {
+        try {
+          runAll();
+        } catch (err) {
+          // Thrown here, it would end the process, and with it every run.
+          logger.error({ err }, 'Maintenance failed; trying again next time');
+        }
+      }, config.stateCleanupIntervalMs);
     },
 
     stop(): void {
